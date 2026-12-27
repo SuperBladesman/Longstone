@@ -4,6 +4,7 @@
 
 ### Changed
 - The Zenodo DOI of 4.3.2 is recorded in `volva/citation.py`, `CITATION.cff` and the README (#94).
+- The app icon is redrawn in claret, white and sky blue, the colours the author's tools now share, with the smallest sizes drawn separately so that they stay legible (#98).
 
 ## 4.3.2: 22nd December 2026
 
