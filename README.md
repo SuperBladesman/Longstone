@@ -394,6 +394,10 @@ Please cite the version you used (`volva-cli --version`). Each tagged release is
 
 Questions, bug reports and patterns Völva gets wrong are welcome as GitHub issues. [CONTRIBUTING.md](CONTRIBUTING.md) says what to include, and how to change the code.
 
+## Paid help
+
+Völva is free and open source. For paid help with diffraction data, its author also consults independently as [Norn Scientific](https://nornscientific.com).
+
 ## References
 
 - Burnham & Anderson (2002) *Model Selection and Multimodel Inference*, 2nd edn. New York: Springer.
