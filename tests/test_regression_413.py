@@ -12,10 +12,10 @@ import re
 import regression_snapshot as rs
 
 import pytest
-from volva.instrument import InstrumentProfile
-from volva.io import load_pattern
-from volva.pipeline import AnalysisSettings, run_analysis
-from volva.report import session_dict
+from longstone.instrument import InstrumentProfile
+from longstone.io import load_pattern
+from longstone.pipeline import AnalysisSettings, run_analysis
+from longstone.report import session_dict
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "regression_4_1_3.json")
 EX = rs.EX
@@ -120,7 +120,7 @@ def _reword(x):
 def _peak_uncertainties_as_in_4_1_3(monkeypatch):
     """4.3.2 corrected the peak fits' uncertainties, which enter most later numbers. With the old formula put back,
     everything else must still be as 4.1.3 wrote it."""
-    monkeypatch.setattr("volva.peaks.UNIFORM_NOISE", True)
+    monkeypatch.setattr("longstone.peaks.UNIFORM_NOISE", True)
 
 
 def test_no_cell_gives_the_4_1_3_numbers():
@@ -131,6 +131,9 @@ def test_no_cell_gives_the_4_1_3_numbers():
     assert got.keys() == want.keys()
     for name in got:                       # added to the session file in 4.3.1; 4.1.3 had neither
         assert {got[name]["session"].pop(k, None) for k in ("verdict", "verdict_level")} != {None}
+    for name in got:                       # renamed in Longstone 1.0.0; the profile was made by 4.1.2
+        full = got[name]["session"]["instrument_profile_full"]
+        full["volva_version"] = full.pop("made_with").removeprefix("Völva ")
     for name in want:
         for part in want[name]:
             d = close(got[name][part], want[name][part])

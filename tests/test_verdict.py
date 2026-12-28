@@ -3,9 +3,9 @@ import os
 
 from conftest import sample
 
-from volva.instrument import InstrumentProfile
-from volva.io import load_pattern
-from volva.pipeline import AnalysisSettings, rerun_methods, run_analysis
+from longstone.instrument import InstrumentProfile
+from longstone.io import load_pattern
+from longstone.pipeline import AnalysisSettings, rerun_methods, run_analysis
 
 EX = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "examples")
 LEVELS = {"ok", "info", "warning", "critical"}

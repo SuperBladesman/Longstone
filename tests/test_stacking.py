@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 
 import synth
-from volva.io import Pattern
-from volva.pipeline import AnalysisSettings, run_analysis
-from volva import stacking as S
+from longstone.io import Pattern
+from longstone.pipeline import AnalysisSettings, run_analysis
+from longstone import stacking as S
 
 CELL = [2.89, 2.89, 16.8, 90, 90, 120]
 P3 = {"cell": CELL, "space_group": "R -3 m", "name": "P3"}
@@ -86,7 +86,7 @@ def test_family_fit_recovers_the_rod_breadth(profile):
 
 
 def test_outputs(profile, tmp_path):
-    from volva.report import session_dict, text_report, write_bundle
+    from longstone.report import session_dict, text_report, write_bundle
     res, _ = _run(profile, 0.02)
     assert "STACKING AND REFLECTION FAMILIES" in text_report(res)
     d = session_dict(res)

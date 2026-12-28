@@ -3,9 +3,9 @@ import numpy as np
 import pytest
 
 import synth
-from volva.io import Pattern
-from volva.pipeline import AnalysisSettings, run_analysis
-from volva.report import methods_text, text_report
+from longstone.io import Pattern
+from longstone.pipeline import AnalysisSettings, run_analysis
+from longstone.report import methods_text, text_report
 
 P3CELL = [2.89, 2.89, 16.8, 90, 90, 120]
 P3 = {"cell": P3CELL, "space_group": "R -3 m", "name": "P3"}
@@ -82,7 +82,7 @@ def test_too_few_lines_are_not_assessed(profile):
 
 # ------------------------------------------------------------------ verdicts (#46)
 def test_verdicts_follow_the_design_table(profile):
-    from volva.report import methods_text, text_report
+    from longstone.report import methods_text, text_report
     r0 = _p3(profile, 0.0)
     assert r0.stacking.faults.verdict_key == "no faulting"
     assert any(f.text.startswith("No faulting resolved") for f in r0.interpretation.findings)
@@ -151,8 +151,8 @@ def test_cross_strain_with_a_weak_control_line_is_never_called_faulted(profile):
 
 
 def test_merging_lines_are_a_caution_not_a_hand_over():
-    from volva import stacking as S
-    from volva.faults import _merge_check
+    from longstone import stacking as S
+    from longstone.faults import _merge_check
     st = S.StackingResult(model=S.ABC, phase="P3", a_nm=0.289, c_nm=1.68, layer_nm=0.56, size_label="L_vol", K=1.0)
     st.L_c, st.L_ab, st.B_rod = 20.0, 40.0, {S.FAFFECTED: 0.5}
     # three affected lines 0.05 degrees apart: at B_rod = 0.5 nm^-1 they are far wider than their gaps
@@ -166,13 +166,13 @@ def test_merging_lines_are_a_caution_not_a_hand_over():
 def test_a_small_abc_fault_term_without_agreeing_controls_is_below_the_detection_limit(profile):
     """The floor from the validation grid (#65): d B_rod < FAULT_DETECTION_DB_ABC is not faulting unless
     the control lines agree with the fault-free model."""
-    from volva import constants as C
-    from volva.faults import apply_verdict
+    from longstone import constants as C
+    from longstone.faults import apply_verdict
     res = _p3(profile, 0.02)
     st, fr = res.stacking, res.stacking.faults
     assert st.layer_nm * fr.B_rod < C.FAULT_DETECTION_DB_ABC and fr.control["status"] == "agree" and fr.resolved
     # the same fault term with no control line to check the size model is not reported as faulting
-    from volva.faults import analyse
+    from longstone.faults import analyse
     for r in st.lines:
         if r.family == "control":
             r.used = False
@@ -186,7 +186,7 @@ def test_a_small_abc_fault_term_without_agreeing_controls_is_below_the_detection
 
 def test_an_adopted_joint_fit_is_the_family_model(profile):
     """After the joint fit is adopted, predict() and the stored chi2 include the cross-strain term."""
-    from volva.stacking import line_sigma
+    from longstone.stacking import line_sigma
     t, y, _ = synth.layered_pattern(P3CELL, "R -3 m", Lc=20, Lab=40, B_rod=0.04, seed=2, cross=0.0075)
     res = run_analysis(Pattern(t, y, path="p3.xy"), profile, AnalysisSettings(phases=[P3], stacking="auto", mc_samples=200))
     st, fr = res.stacking, res.stacking.faults
@@ -196,7 +196,7 @@ def test_an_adopted_joint_fit_is_the_family_model(profile):
     # the families table is made after the joint fit, so its sizes are the adopted ones
     hk0 = next(f for f in st.families if f.family == "hk0")
     assert hk0.size_nm == st.L_ab
-    from volva.report import methods_text
+    from longstone.report import methods_text
     assert "cross-strain term" in methods_text(res)
 
 

@@ -1,5 +1,5 @@
 """
-Numbers and figures for the Völva guide (#77), computed from the bundled examples, so that no number in the
+Numbers and figures for the Longstone guide (#77), computed from the bundled examples, so that no number in the
 guide is typed by hand. Run through `python tools/build_guide.py --values`.
 
 Every value is stored as the text the guide prints, rounded as it is printed; tests/test_guide.py recomputes
@@ -40,9 +40,9 @@ def _pct(v, e=None, nd=3):
 
 def analyses():
     """Run the worked examples. Returns (profile, size-and-strain result, size-only result, P3 result)."""
-    from volva.instrument import InstrumentProfile
-    from volva.io import load_pattern
-    from volva.pipeline import AnalysisSettings, run_analysis
+    from longstone.instrument import InstrumentProfile
+    from longstone.io import load_pattern
+    from longstone.pipeline import AnalysisSettings, run_analysis
     prof = InstrumentProfile.load(os.path.join(EX, "SYNTHETIC_LaB6_profile.json"))
     strain = run_analysis(load_pattern(os.path.join(EX, "SYNTHETIC_CeO2_Lvol34nm_strain0.106pc.xy")), prof,
                           AnalysisSettings())
@@ -53,8 +53,8 @@ def analyses():
 
 
 def compute_values(prof, strain, size, p3) -> dict:
-    from volva import constants as C
-    from volva.profiles import voigt_integral_breadth
+    from longstone import constants as C
+    from longstone.profiles import voigt_integral_breadth
     v = {}
     lam = strain.wavelength["ka1"]
     # thresholds quoted in the guide, read from constants.py so that a change there shows here
@@ -193,8 +193,8 @@ def _save(fig, out, name):
 def explanatory_figures(out):
     """Figures that explain an idea; they need no data."""
     plt = _style()
-    from volva.plots import BLUE, GREEN, ORANGE, INK, GREY, VERM
-    from volva.profiles import pv_integral_breadth
+    from longstone.plots import BLUE, GREEN, ORANGE, INK, GREY, VERM
+    from longstone.profiles import pv_integral_breadth
 
     # 1. peak shapes of one FWHM, and the integral breadth of the Lorentzian as a rectangle
     x = np.linspace(-4, 4, 2001)
@@ -282,7 +282,7 @@ def explanatory_figures(out):
 def data_figures(out, prof, strain, size, p3):
     """The app's own plots of the worked examples, at the guide's size."""
     plt = _style()
-    from volva import plots
+    from longstone import plots
     from matplotlib.figure import Figure
 
     def save(name, fn, h=FIG_H * 1.25):

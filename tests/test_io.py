@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from volva.io import LoadError, load_pattern
+from longstone.io import LoadError, load_pattern
 
 TT = np.arange(10, 80, 0.02)
 Y = 100 + 1000 * np.exp(-((TT - 30) / 0.1) ** 2)

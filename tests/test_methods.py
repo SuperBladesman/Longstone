@@ -1,9 +1,9 @@
 """Method algebra on exact, noise-free corrected peaks."""
 import numpy as np
 
-from volva.correction import CorrectedPeak
-from volva.methods import halder_wagner, ols, run_methods, voigt_wh, williamson_hall
-from volva.peaks import PeakFit
+from longstone.correction import CorrectedPeak
+from longstone.methods import halder_wagner, ols, run_methods, voigt_wh, williamson_hall
+from longstone.peaks import PeakFit
 
 LAM = 0.1540562
 
@@ -14,7 +14,7 @@ def make_peaks(D, e, tts=(28, 33, 47, 56, 69, 76, 88, 95, 107, 115), lorentz_siz
         th = np.deg2rad(tt / 2)
         bL = LAM / (D * np.cos(th))                 # K = 1, Lorentzian size breadth
         bG = 4 * e * np.tan(th)                     # Gaussian strain breadth
-        from volva.profiles import voigt_integral_breadth
+        from longstone.profiles import voigt_integral_breadth
         # integral breadth of the Voigt with these component breadths
         G = bG / (0.5 * np.sqrt(np.pi / np.log(2)))
         L = bL / (np.pi / 2)

@@ -3,9 +3,9 @@ import numpy as np
 import pytest
 
 import synth
-from volva.io import Pattern
-from volva.pipeline import AnalysisSettings, run_analysis
-from volva.report import methods_text, session_dict
+from longstone.io import Pattern
+from longstone.pipeline import AnalysisSettings, run_analysis
+from longstone.report import methods_text, session_dict
 
 CEO2 = {"cell": [5.4113] * 3 + [90] * 3, "space_group": "F m -3 m", "name": "CeO2"}
 
@@ -54,7 +54,7 @@ def test_guided_lines_are_reported(weak_331):
 
 
 def test_lines_close_to_another_line_are_not_tried():
-    from volva.guided import GuidedAttempt  # noqa: F401  (the record type is public)
+    from longstone.guided import GuidedAttempt  # noqa: F401  (the record type is public)
     # Two phases with lines 0.05° apart: a guided fit there would be a composite, so it is not tried.
     rr = [(p, m) for p, m in synth.CEO2() if abs(p - 76.70) > 0.3]
     t, y, _ = synth.pattern(rr, D_nm=30, seed=1, tt=np.arange(20, 100, 0.02))

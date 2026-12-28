@@ -33,16 +33,16 @@ def test_guide_matches_its_sources():
 
 
 def test_every_page_and_anchor_is_there():
-    with open(os.path.join(ROOT, "volva", "guide", "anchors.json"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "longstone", "guide", "anchors.json"), encoding="utf-8") as f:
         anchors = json.load(f)
     assert "contents" in anchors
     for page in set(anchors.values()):
-        assert os.path.exists(os.path.join(ROOT, "volva", "guide", page)), page
-    for html in os.listdir(os.path.join(ROOT, "volva", "guide")):
+        assert os.path.exists(os.path.join(ROOT, "longstone", "guide", page)), page
+    for html in os.listdir(os.path.join(ROOT, "longstone", "guide")):
         if html.endswith(".html"):
-            text = open(os.path.join(ROOT, "volva", "guide", html), encoding="utf-8").read()
+            text = open(os.path.join(ROOT, "longstone", "guide", html), encoding="utf-8").read()
             for src in re.findall(r"src=['\"]((?:eq|fig)/[^'\"]+)['\"]", text):
-                assert os.path.exists(os.path.join(ROOT, "volva", "guide", src)), f"{html}: {src}"
+                assert os.path.exists(os.path.join(ROOT, "longstone", "guide", src)), f"{html}: {src}"
             for page, frag in re.findall(r"href=\"([0-9A-Za-z_-]+\.html)#([^\"]+)\"", text):
                 assert anchors.get(frag) == page, f"{html}: link to {page}#{frag}, which is not there"
 

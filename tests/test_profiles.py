@@ -2,7 +2,7 @@ import numpy as np
 from lmfit.models import PseudoVoigtModel
 from scipy.special import voigt_profile
 
-from volva import profiles as P
+from longstone import profiles as P
 
 
 def _num_fwhm(x, y):

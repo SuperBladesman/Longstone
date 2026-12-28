@@ -1,8 +1,8 @@
 # Thresholds in the code
 
-The acceptance defaults that users can change are in `volva/constants.py`, each marked as sourced or unsourced, and tabulated in the README. The thresholds below are still written into the code where they are used. None of them can be changed without editing the code, and none has a source beyond the statistical conventions noted. Each is marked the same way.
+The acceptance defaults that users can change are in `longstone/constants.py`, each marked as sourced or unsourced, and tabulated in the README. The thresholds below are still written into the code where they are used. None of them can be changed without editing the code, and none has a source beyond the statistical conventions noted. Each is marked the same way.
 
-This list was taken from 4.1.2. In 4.2 (#4) the thresholds that decide results, the significance levels and the interpretation's tests, moved into `constants.py` with their values unchanged; a regression test confirms that 4.1.3's results are reproduced. They are marked **moved** below with the name of their constant. The rest are fitting and calibration mechanics (bounds, merge distances, outlier rules); they stay in the code, and each is still listed here.
+This list was taken from Völva 4.1.2, and the 4.x versions named below are Völva's. In 4.2 (#4) the thresholds that decide results, the significance levels and the interpretation's tests, moved into `constants.py` with their values unchanged; a regression test confirms that 4.1.3's results are reproduced. They are marked **moved** below with the name of their constant. The rest are fitting and calibration mechanics (bounds, merge distances, outlier rules); they stay in the code, and each is still listed here.
 
 ## Detection and fitting
 

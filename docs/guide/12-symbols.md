@@ -4,7 +4,7 @@
 
 <a id="symbols"></a>
 
-Quantity symbols are in italic; descriptive subscripts (obs, inst, vol) are upright. Angles in equations are in radians unless a unit is given; Völva's tables give 2*θ* and peak widths in degrees.
+Quantity symbols are in italic; descriptive subscripts (obs, inst, vol) are upright. Angles in equations are in radians unless a unit is given; Longstone's tables give 2*θ* and peak widths in degrees.
 
 ## Diffraction geometry
 

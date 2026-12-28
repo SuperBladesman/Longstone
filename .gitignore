@@ -12,6 +12,7 @@ dist/
 .ipynb_checkpoints/
 
 # Your own patterns, profiles and results stay on your machine
+longstone_results/
 volva_results/
 results/
 *.xrdml

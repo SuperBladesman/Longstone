@@ -2,7 +2,7 @@
 
     python tools/bump_version.py 4.1.3 2026-12-14
 
-Updates pyproject.toml, volva/__init__.py, CITATION.cff (version and
+Updates pyproject.toml, longstone/__init__.py, CITATION.cff (version and
 date-released), .zenodo.json, the Windows installer script and build script,
 and the README; then dates the "Unreleased" section of CHANGELOG.md.
 tests/test_release.py checks that they agree.
@@ -36,7 +36,7 @@ def main(version, date):
     if not re.fullmatch(r"\d+\.\d+\.\d+", version) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
         sys.exit("usage: bump_version.py X.Y.Z YYYY-MM-DD")
     sub("pyproject.toml", r'^version = "[^"]+"', f'version = "{version}"')
-    sub("volva/__init__.py", r'^__version__ = "[^"]+"', f'__version__ = "{version}"')
+    sub("longstone/__init__.py", r'^__version__ = "[^"]+"', f'__version__ = "{version}"')
     sub("CITATION.cff", r"^version: [^\r\n]+", f"version: {version}")
     cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
     if re.search(r"^date-released:", cff, re.M):
@@ -46,15 +46,15 @@ def main(version, date):
     z = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
     z["version"] = version
     (ROOT / ".zenodo.json").write_text(json.dumps(z, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    sub("windows/Volva_installer.iss", r'^#define AppVer "[^"]+"', f'#define AppVer "{version}"')
-    sub("windows/Volva_installer.iss", r"Volva_[\d.]+_Setup\.exe", f"Volva_{version}_Setup.exe")
-    sub("build_windows.bat", r"Volva_[\d.]+_Setup\.exe", f"Volva_{version}_Setup.exe", count=0)
+    sub("windows/Longstone_installer.iss", r'^#define AppVer "[^"]+"', f'#define AppVer "{version}"')
+    sub("windows/Longstone_installer.iss", r"Longstone_[\d.]+_Setup\.exe", f"Longstone_{version}_Setup.exe")
+    sub("build_windows.bat", r"Longstone_[\d.]+_Setup\.exe", f"Longstone_{version}_Setup.exe", count=0)
     sub("README.md", r"badge/version-[\d.]+-green\.svg", f"badge/version-{version}-green.svg")
     sub("README.md", r"!\[Version [\d.]+\]", f"![Version {version}]")
-    sub("README.md", r"Volva_[\d.]+_Setup\.exe", f"Volva_{version}_Setup.exe", count=0)
+    sub("README.md", r"Longstone_[\d.]+_Setup\.exe", f"Longstone_{version}_Setup.exe", count=0)
     sub("README.md", r"The current version is \*\*[\d.]+\*\*", f"The current version is **{version}**")
     d = __import__("datetime").date.fromisoformat(date)
-    sub("CHANGELOG.md", r"^## Unreleased$", f"## {version}: {ordinal(d.day)} {d.strftime('%B %Y')}")
+    sub("CHANGELOG.md", r"^## (Unreleased|[\d.]+: unreleased)$", f"## {version}: {ordinal(d.day)} {d.strftime('%B %Y')}")
     print(f"Version {version}, {date}. Check `git diff`, then run the tests.")
 
 

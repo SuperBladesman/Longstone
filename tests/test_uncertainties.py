@@ -4,8 +4,8 @@ import pytest
 import synth
 from conftest import CU
 
-import volva.peaks as P
-from volva.background import auto_half_width, local_noise, snip
+import longstone.peaks as P
+from longstone.background import auto_half_width, local_noise, snip
 
 TT = np.arange(20, 125, 0.02)
 N = 30

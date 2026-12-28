@@ -1,4 +1,4 @@
-"""Diagnose 'DLL load failed while importing QtCore'. Run inside the volva env:
+"""Diagnose 'DLL load failed while importing QtCore'. Run inside the longstone env:
     python windows\\diagnose_qt.py
 and paste the output."""
 import ctypes
@@ -35,7 +35,7 @@ except Exception as e:
     print("QtCore import in env: FAILED ->", e)
 
 pyside = os.path.join(sys.prefix, "Lib", "site-packages", "PySide6")
-dist = os.path.join(os.environ.get("USERPROFILE", ""), "Volva_build", "dist", "Volva", "_internal")
+dist = os.path.join(os.environ.get("USERPROFILE", ""), "Longstone_build", "dist", "Longstone", "_internal")
 places = {"env root": sys.prefix, "env Library\\bin": os.path.join(sys.prefix, "Library", "bin"),
           "PySide6": pyside, "shiboken6": os.path.join(sys.prefix, "Lib", "site-packages", "shiboken6"),
           "System32": os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32"),
@@ -52,7 +52,7 @@ for d in os.environ.get("PATH", "").split(os.pathsep):
 
 print("Qt / PySide / shiboken DLLs in the built app and in base Anaconda:")
 base_ana = os.path.join(os.environ.get("USERPROFILE", ""), "anaconda3", "Library", "bin")
-for root in (os.path.join(os.environ.get("USERPROFILE", ""), "Volva_build", "dist", "Volva"), base_ana):
+for root in (os.path.join(os.environ.get("USERPROFILE", ""), "Longstone_build", "dist", "Longstone"), base_ana):
     for dirpath, _, files in os.walk(root):
         for f in files:
             fl = f.lower()

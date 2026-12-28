@@ -1,14 +1,16 @@
-# Völva
+# Longstone
 
 **Crystallite size and microstrain from powder X-ray diffraction line broadening, with the instrument removed properly and the limits stated.**
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
-![Version 4.3.2](https://img.shields.io/badge/version-4.3.2-green.svg)
+![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-green.svg)
 [![tests](https://github.com/SuperBladesman/Volva/actions/workflows/tests.yml/badge.svg)](https://github.com/SuperBladesman/Volva/actions/workflows/tests.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24293731.svg)](https://doi.org/10.5281/zenodo.24293731)
 
-Völva measures crystallite size and microstrain from the broadening of powder X-ray diffraction peaks. You give it a sample pattern and a pattern of a line-profile standard (NIST SRM 660c LaB₆) measured on the same diffractometer. It then:
+**Longstone was called Völva until December 2026.** It is the same program, and code that imports `volva` still works ([moving from Völva](#moving-from-völva)).
+
+Longstone measures crystallite size and microstrain from the broadening of powder X-ray diffraction peaks. You give it a sample pattern and a pattern of a line-profile standard (NIST SRM 660c LaB₆) measured on the same diffractometer. It then:
 
 - fits every reflection as a split pseudo-Voigt Kα₁ + Kα₂ doublet, with overlapping peaks fitted together;
 - removes the instrument's contribution component by component: Gaussian widths in quadrature, Lorentzian widths linearly;
@@ -20,9 +22,9 @@ Völva measures crystallite size and microstrain from the broadening of powder X
 
 It runs as a desktop application, as a command line for batches of patterns, and as a Python package, on Windows, macOS and Linux. It is written for anyone measuring crystallite size on a laboratory diffractometer who needs a number they can defend.
 
-> **Validation status.** On NIST's own certification data for SRM 1979 (ZnO, APS 11-BM), Völva's per-reflection volume-weighted column lengths agree with the certified values within their uncertainty for 21 of 22 reflections of the 15 nm powder and 22 of 22 of the 60 nm powder, with a median ratio of 0.996 and 0.999 (4.3.0, with the nominal 11-BM instrument profile because the run-specific one is not published; details in [VALIDATION.md](VALIDATION.md)). A sharp LaB₆ standard (SRM 660c) analysed as a sample gives no size, only a lower bound. Validate it on your own diffractometer with the protocol in [VALIDATION.md](VALIDATION.md) before you report results.
+> **Validation status.** On NIST's own certification data for SRM 1979 (ZnO, APS 11-BM), Longstone's per-reflection volume-weighted column lengths agree with the certified values within their uncertainty for 21 of 22 reflections of the 15 nm powder and 22 of 22 of the 60 nm powder, with a median ratio of 0.996 and 0.999 (Völva 4.3.0, with the nominal 11-BM instrument profile because the run-specific one is not published; details in [VALIDATION.md](VALIDATION.md)). A sharp LaB₆ standard (SRM 660c) analysed as a sample gives no size, only a lower bound. Validate it on your own diffractometer with the protocol in [VALIDATION.md](VALIDATION.md) before you report results.
 
-## What Völva does, and why
+## What Longstone does, and why
 
 **Instrumental correction is Voigt-based.** Each fitted pseudo-Voigt (FWHM, η) is split into Gaussian (G) and Lorentzian (L) widths using the Thompson–Cox–Hastings relations. The instrument profile is modelled as Rietveld programs do: the total FWHM of the standard follows a Caglioti curve, FWHM² = U tan²θ + V tan θ + W, and η is constant (or linear in 2θ if the trend is significant); instrument G and L at any angle come from TCH decomposition of these smooth curves. Standard and sample peaks are fitted as split pseudo-Voigts, so axial-divergence asymmetry does not bias the widths. Sample widths follow: G in quadrature, L linearly. The common shortcut, subtracting total widths in quadrature, is exact only for Gaussian peaks; for peaks with any Lorentzian character it overstates the sample breadth, so sizes come out too small.
 
@@ -30,14 +32,14 @@ It runs as a desktop application, as a command line for batches of patterns, and
 
 **Uncertainties are propagated.** Fit covariances, computed with the counting noise of each point, and the calibration scatter are carried through by Monte Carlo, with a fixed seed so that identical inputs give identical outputs. Linear methods report regression standard errors; per-reflection methods report the spread between reflections.
 
-**Calibration error is treated as a systematic.** An error in the instrument profile is common to every reflection, so neither statistic above captures it. Völva re-runs every method with the instrument profile shifted by ±1σ, both uniformly and as a tilt in tan θ (which can mimic strain), and the headline quotes the resulting systematic uncertainty. A strain is called resolved only if it exceeds 2 × (statistical ⊕ calibration) uncertainty.
+**Calibration error is treated as a systematic.** An error in the instrument profile is common to every reflection, so neither statistic above captures it. Longstone re-runs every method with the instrument profile shifted by ±1σ, both uniformly and as a tilt in tan θ (which can mimic strain), and the headline quotes the resulting systematic uncertainty. A strain is called resolved only if it exceeds 2 × (statistical ⊕ calibration) uncertainty.
 
 **Sample components need to be significant.** A Gaussian or Lorentzian sample component is assigned only if the observed width exceeds the instrument's by more than 2σ; otherwise the whole excess breadth goes to the other component. This stops noise in the quadrature subtraction from inflating breadths near the resolution limit.
 
 **Results are honest about limits.**
 - A reflection whose sample breadth is below 2σ gives only a lower bound, from its own 2σ breadth limit.
 - If most reflections are within the resolution threshold (β_obs/β_inst < 1.2, adjustable), the headline is a 2σ lower bound ("> X nm") and no mean is reported.
-- Völva warns when a size exceeds half the largest size the instrument can resolve.
+- Longstone warns when a size exceeds half the largest size the instrument can resolve.
 - Strain that is not significant is reported as an upper limit.
 - Without an instrument profile, every result is labelled a lower bound.
 - If the radiation or Kα₂ setting does not match the instrument profile, no values are reported.
@@ -55,8 +57,8 @@ It runs as a desktop application, as a command line for batches of patterns, and
 
 The *Result* tab turns these contrasts into explicit statements:
 
-- **Strain present?** Völva asks whether the Williamson–Hall, Voigt Williamson–Hall, Halder–Wagner and single-line strains are both significant (above 2σ) and material (at least 15 % of the high-angle breadth), and whether Scherrer sizes fall with sin θ. If strain is present, Scherrer sizes are lower bounds and the headline moves to a size–strain method.
-- **Anisotropic?** Per-reflection sizes are tested for spread beyond their uncertainties (χ² test, CV > 20 %). If one reflection alone causes the spread, Völva names it rather than calling the sample anisotropic. If the sizes do differ, a single size is not representative; Völva says so and reports the range. Add hkl labels to see which directions are short.
+- **Strain present?** Longstone asks whether the Williamson–Hall, Voigt Williamson–Hall, Halder–Wagner and single-line strains are both significant (above 2σ) and material (at least 15 % of the high-angle breadth), and whether Scherrer sizes fall with sin θ. If strain is present, Scherrer sizes are lower bounds and the headline moves to a size–strain method.
+- **Anisotropic?** Per-reflection sizes are tested for spread beyond their uncertainties (χ² test, CV > 20 %). If one reflection alone causes the spread, Longstone names it rather than calling the sample anisotropic. If the sizes do differ, a single size is not representative; Longstone says so and reports the range. Add hkl labels to see which directions are short.
 - **Monshi slope** consistent with 1 means size-only broadening.
 - **Profile shape.** A mostly Lorentzian sample profile points to size broadening, a mostly Gaussian one to strain or defects. If η sits at 0 or 1 for most reflections the split is not determined, and the two methods that depend on it are left out of the decision.
 - **Agreement.** The spread of sizes across methods is shown against their differing assumptions.
@@ -65,13 +67,22 @@ The size–strain plot (SSP) is not reported separately. In its dimensionally co
 
 ## Getting started
 
-You need Python 3.11 or later. Völva is tested with Python 3.11 to 3.13 on Linux, Windows and macOS.
+You need Python 3.11 or later. Longstone is tested with Python 3.11 to 3.13 on Linux, Windows and macOS.
 
 ```bash
 pip install "git+https://github.com/SuperBladesman/Volva.git"
 ```
 
-This installs two commands: `volva`, the desktop application, and `volva-cli`, the command line. `python -m volva` does the same as `volva-cli`, and starts the application if given no arguments.
+This installs two commands: `longstone`, the desktop application, and `longstone-cli`, the command line. `python -m longstone` does the same as `longstone-cli`, and starts the application if given no arguments.
+
+### Moving from Völva
+
+Remove the old package first, because both provide `volva`: `pip uninstall volva`, then install as above. If you installed Longstone first and `import volva` has stopped working, add `--force-reinstall --no-deps` to the install command and run it again. If you use the conda environment, rename it: `conda rename -n volva longstone`.
+
+- `import volva` still works, and gives Longstone's own modules with a `DeprecationWarning`. The commands `volva` and `volva-cli` still run, with a notice. Both go at Longstone 2.0.
+- Instrument profiles saved by Völva open as before and keep the version that made them. The application copies Völva's settings (theme, last folder, last profile) the first time it runs.
+- `longstone-cli` writes to `longstone_results` unless told otherwise (it was `volva_results`).
+- The Windows installer puts Longstone beside an installed Völva. Uninstall Völva when you no longer need it.
 
 ### Check the installation
 
@@ -80,10 +91,10 @@ The repository has synthetic example patterns (`examples/`, described in [exampl
 ```bash
 git clone https://github.com/SuperBladesman/Volva.git
 cd Volva
-volva-cli analyse examples/SYNTHETIC_CeO2_Lvol34nm.xy --profile examples/SYNTHETIC_LaB6_profile.json -o results
+longstone-cli analyse examples/SYNTHETIC_CeO2_Lvol34nm.xy --profile examples/SYNTHETIC_LaB6_profile.json -o results
 ```
 
-The headline should be L_vol = 33.9 ± 0.2 nm from Scherrer over 13 reflections, with strain not resolved; the pattern was made with L_vol = 33.9 nm and no strain. To run the tests as well:
+The headline should be L_vol = 34.0 ± 0.3 nm from Scherrer over 13 reflections, with strain not resolved; the pattern was made with L_vol = 33.9 nm and no strain. To run the tests as well:
 
 ```bash
 pip install ".[test]"
@@ -93,23 +104,23 @@ python -m pytest
 ### Command line
 
 ```bash
-volva-cli calibrate LaB6_scan.xy -o my_instrument_Cu.json --note "Cu, 1/4° divergence slit" --figure
-volva-cli analyse data/*.xy --profile my_instrument_Cu.json -o results
+longstone-cli calibrate LaB6_scan.xy -o my_instrument_Cu.json --note "Cu, 1/4° divergence slit" --figure
+longstone-cli analyse data/*.xy --profile my_instrument_Cu.json -o results
 ```
 
 To index the peaks against the phases present, give a CIF for each (the first is the phase analysed), or a cell and space group, and any 2θ ranges to leave out:
 
 ```bash
-volva-cli analyse sample.xy --profile my_instrument_Cu.json --cif P3.cif --cif NiO.cif --exclude 25-26 -o results
-volva-cli analyse sample.xy --profile my_instrument_Cu.json --cell "5.411 5.411 5.411 90 90 90" --space-group Fm-3m
+longstone-cli analyse sample.xy --profile my_instrument_Cu.json --cif P3.cif --cif NiO.cif --exclude 25-26 -o results
+longstone-cli analyse sample.xy --profile my_instrument_Cu.json --cell "5.411 5.411 5.411 90 90 90" --space-group Fm-3m
 ```
 
-`volva-cli calibrate --help` and `volva-cli analyse --help` list the options. Radiation, Kα₂, size convention, background width, detection threshold and minimum R² can be set there; the resolution limit only in the application and from Python, for now.
+`longstone-cli calibrate --help` and `longstone-cli analyse --help` list the options. Radiation, Kα₂, size convention, background width, detection threshold and minimum R² can be set there; the resolution limit only in the application and from Python, for now.
 
 ### From Python
 
 ```python
-from volva import load_pattern, InstrumentProfile, run_analysis
+from longstone import load_pattern, InstrumentProfile, run_analysis
 
 profile = InstrumentProfile.load("examples/SYNTHETIC_LaB6_profile.json")
 result = run_analysis(load_pattern("examples/SYNTHETIC_CeO2_Lvol34nm_strain0.106pc.xy"), profile)
@@ -127,43 +138,43 @@ With Anaconda, from Anaconda Prompt in a copy of the repository:
 
 ```bat
 conda env create -f environment.yml
-conda activate volva
+conda activate longstone
 python -m pytest -q
-python -m volva
+python -m longstone
 ```
 
-`launch_volva.bat` activates the environment and starts the application, so users can double-click it. If Anaconda is not in `%USERPROFILE%\anaconda3`, edit `CONDA_ROOT` in that file.
+`launch_longstone.bat` activates the environment and starts the application, so users can double-click it. If Anaconda is not in `%USERPROFILE%\anaconda3`, edit `CONDA_ROOT` in that file.
 
 For PCs without Anaconda, build a stand-alone app once, on any Windows PC that has it:
 
 ```bat
-conda activate volva
+conda activate longstone
 build_windows.bat
 ```
 
-This runs the tests and builds the app with PyInstaller, which takes a few minutes. Output goes to `%USERPROFILE%\Volva_build\`, outside any synced folder, because it is about 350 MB:
+This runs the tests and builds the app with PyInstaller, which takes a few minutes. Output goes to `%USERPROFILE%\Longstone_build\`, outside any synced folder, because it is about 350 MB:
 
-- `dist\Volva\Volva.exe` is the application. Double-click it to check it works.
-- `dist\Volva\Create desktop shortcut.bat` adds Völva to the desktop and the Start menu.
-- `Volva_4.3.2_Setup.exe` is a single-file installer, built only if the free [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed. It installs per user, needs no administrator rights, and creates desktop and Start-menu shortcuts and an uninstaller.
+- `dist\Longstone\Longstone.exe` is the application. Double-click it to check it works.
+- `dist\Longstone\Create desktop shortcut.bat` adds Longstone to the desktop and the Start menu.
+- `Longstone_1.0.0_Setup.exe` is a single-file installer, built only if the free [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed. It installs per user, needs no administrator rights, and creates desktop and Start-menu shortcuts and an uninstaller.
 
-To put it on another PC, run the installer there, or copy the whole `dist\Volva` folder (*e.g.* to `C:\Users\<name>\AppData\Local\Programs\Volva`) and double-click *Create desktop shortcut.bat* inside it. The executable is not code-signed, so Windows SmartScreen may say "Windows protected your PC": choose *More info → Run anyway*. On managed PCs, IT may need to allow it. The first start takes 10–20 s.
+To put it on another PC, run the installer there, or copy the whole `dist\Longstone` folder (*e.g.* to `C:\Users\<name>\AppData\Local\Programs\Longstone`) and double-click *Create desktop shortcut.bat* inside it. The executable is not code-signed, so Windows SmartScreen may say "Windows protected your PC": choose *More info → Run anyway*. On managed PCs, IT may need to allow it. The first start takes 10–20 s.
 
 To update, rebuild, then reinstall or replace the folder. Instrument profiles (`.json`) are stored wherever users save them, not inside the app, so they survive updates.
 
 ## Learning the theory
 
-[The Völva guide](docs/guide/00-index.md) explains the physics and the mathematics behind every step, from why diffraction peaks have width to stacking faults in layered oxides, with worked examples on the bundled patterns. It is written for final-year undergraduates and MSc students. In the application, F1 opens the part of it that explains the tab you are on.
+[The Longstone guide](docs/guide/00-index.md) explains the physics and the mathematics behind every step, from why diffraction peaks have width to stacking faults in layered oxides, with worked examples on the bundled patterns. It is written for final-year undergraduates and MSc students. In the application, F1 opens the part of it that explains the tab you are on.
 
 ## Workflow
 
 The window has the four steps of an analysis down its left side, numbered, with **Analyse** (Ctrl+R) below them; the verdict and the headline sit above the result tabs, the first two of which are *Results* and *Reflections*. *File ▸ New analysis* (Ctrl+N) clears the pattern, phases and results and keeps the instrument profile and settings. *View ▸ Light theme* switches from the dark theme. Plots are drawn on white, in Crameri's colour-blind-safe batlow colours, so that they print and export as they look.
 
-1. **Instrument profile (once per instrument configuration).** Measure NIST SRM 660c LaB₆ with exactly the optics, slits and scan programme used for samples. Use **New from standard…** on the instrument card (or *File ▸ New instrument profile from a standard…*), choose the standard and its pattern, check the **Instrument** tab and save the profile (`.json`) with *File ▸ Save instrument profile*. **Load…** reuses a saved profile, and Völva reloads the last one at start-up. Recalibrate after any change to the optics, or at the lab's agreed interval.
-2. **Sample pattern.** Open `.xy`, `.xye`, `.txt`, `.dat`, `.csv`, `.asc`, `.xrdml` or a powder CIF (pdCIF, as NIST, APS 11-BM and the ICDD distribute data). For XRDML and pdCIF files, the wavelength the file records is used, and a single recorded wavelength (synchrotron, monochromated or neutron data) switches off the Kα₂ fit. Typing a 2θ limit applies it. Repeat scans in one XRDML file are added together, with a warning: if they are a temperature or time series, export each scan on its own. A pdCIF file can hold several patterns: Völva takes measured data on a corrected angle scale if there is one, never a calculated pattern, and says which block it used.
-3. **Phases (optional).** *Edit phases and stacking…* (Ctrl+P) takes CIF files, dropped on the window or chosen, or a cell and space group typed in (*Or enter a cell and space group*); the first phase is the one analysed. A file Völva refuses says why, and if its cell does not have the symmetry of its space group, the cell and space group it holds are put in the form to correct by hand; with the space group left as it is, the file's atoms are kept for the calculated intensities. The same window turns the stacking-fault analysis on (off by default; *from the space group*, or ABC or two-layer set by hand) and lists the 2θ ranges to leave out, each with its reason, which the Methods text repeats. See [Indexing](#indexing).
+1. **Instrument profile (once per instrument configuration).** Measure NIST SRM 660c LaB₆ with exactly the optics, slits and scan programme used for samples. Use **New from standard…** on the instrument card (or *File ▸ New instrument profile from a standard…*), choose the standard and its pattern, check the **Instrument** tab and save the profile (`.json`) with *File ▸ Save instrument profile*. **Load…** reuses a saved profile, and Longstone reloads the last one at start-up. Recalibrate after any change to the optics, or at the lab's agreed interval.
+2. **Sample pattern.** Open `.xy`, `.xye`, `.txt`, `.dat`, `.csv`, `.asc`, `.xrdml` or a powder CIF (pdCIF, as NIST, APS 11-BM and the ICDD distribute data). For XRDML and pdCIF files, the wavelength the file records is used, and a single recorded wavelength (synchrotron, monochromated or neutron data) switches off the Kα₂ fit. Typing a 2θ limit applies it. Repeat scans in one XRDML file are added together, with a warning: if they are a temperature or time series, export each scan on its own. A pdCIF file can hold several patterns: Longstone takes measured data on a corrected angle scale if there is one, never a calculated pattern, and says which block it used.
+3. **Phases (optional).** *Edit phases and stacking…* (Ctrl+P) takes CIF files, dropped on the window or chosen, or a cell and space group typed in (*Or enter a cell and space group*); the first phase is the one analysed. A file Longstone refuses says why, and if its cell does not have the symmetry of its space group, the cell and space group it holds are put in the form to correct by hand; with the space group left as it is, the file's atoms are kept for the calculated intensities. The same window turns the stacking-fault analysis on (off by default; *from the space group*, or ABC or two-layer set by hand) and lists the 2θ ranges to leave out, each with its reason, which the Methods text repeats. See [Indexing](#indexing).
 4. **Settings** holds the radiation, the size convention and the detection settings; the defaults suit most laboratory data.
-5. **Analyse.** Völva fits the background, detects peaks, fits every peak as a pseudo-Voigt Kα₁ + Kα₂ doublet (overlapping peaks together), removes the instrument profile and runs all six methods; with a phase it first indexes the peaks.
+5. **Analyse.** Longstone fits the background, detects peaks, fits every peak as a pseudo-Voigt Kα₁ + Kα₂ doublet (overlapping peaks together), removes the instrument profile and runs all six methods; with a phase it first indexes the peaks.
 6. **Check the fits.** Use the *Pattern*, *Peak* (◀ ▶, or Alt+← and Alt+→; moving through the *Reflections* table moves it too) and *Gallery* tabs. Residuals are plotted as (obs − calc)/σ, with σ the counting noise used for each fit's χ²ν, on a fixed ±5σ axis with lines at ±3σ: almost all noise lies between the lines at any intensity, and a misfit stands out of them. Points beyond ±5σ are marked at the edge and counted; *View ▸ Fit the residual axis to the data* widens the axis to show them. Exported pattern figures keep the conventional difference curve, obs − calc on the counts scale. Untick doubtful peaks in the *Reflections* tab, and type hkl labels if known; the results update straight away, and a later **Analyse** of the same pattern keeps these choices (a choice whose peak is no longer fitted is dropped, with a warning). The table gives each reflection's status (single, composite, ambiguous, unindexed) and, with a stacking model, its family.
 7. **Read the result.** The verdict (a resolved size, size and strain, a lower bound only, anisotropic, faulted, or not reported) and the headline stay in the strip above the tabs; hold the pointer over the verdict for its full wording. The *Results* tab opens with the key numbers as tiles: the size and strain quoted and the spread across methods, or, with a stacking model, the family-fit sizes, Λ_c and the fault probabilities. With a stacking model it then shows the fault plot, a checklist of the tests that decided the verdict and the reflection families, each with its Williamson–Hall fit. Below are what the methods say together, the full method table and the Methods text. Each tab's tooltip says what it shows and, for the method tabs, what the method assumes.
 8. **Edit ▸ Copy methods text** (Ctrl+Shift+C) copies a Methods paragraph describing the analysis as run, with the version, DOI and citation.
@@ -171,7 +182,7 @@ The window has the four steps of an analysis down its left side, numbered, with 
 
 ## Indexing
 
-Given one or more phases, each as a CIF or as a cell and space group, Völva lists the allowed reflections of each in the scan range, with calculated powder intensities (|F|² over the whole cell × multiplicity × Lorentz–polarisation) when a CIF has atoms. It fits one specimen-displacement correction, Δ2θ = p cos θ, from the peaks that have only one line within reach (at least three; outliers are refitted without), and assigns each fitted peak:
+Given one or more phases, each as a CIF or as a cell and space group, Longstone lists the allowed reflections of each in the scan range, with calculated powder intensities (|F|² over the whole cell × multiplicity × Lorentz–polarisation) when a CIF has atoms. It fits one specimen-displacement correction, Δ2θ = p cos θ, from the peaks that have only one line within reach (at least three; outliers are refitted without), and assigns each fitted peak:
 
 | Status | Meaning | Used |
 |---|---|---|
@@ -181,13 +192,13 @@ Given one or more phases, each as a CIF or as a cell and space group, Völva lis
 | unindexed | no reflection within the tolerance; another phase may be present | no |
 | excluded range | inside a 2θ range given with `--exclude` | no |
 
-**Guided fitting.** Given a phase, Völva also fits the lines of the first phase that detection missed, at their calculated positions after the displacement correction. Each is fitted once, on the pattern with every accepted peak subtracted, with its centre held within 0.25 × the expected FWHM of the calculated position. Because the cell fixes the position, there is no search and no look-elsewhere penalty, so a guided line is accepted at 3σ on its fitted area instead of 5σ; every other acceptance test is the one used for detected peaks. A line that fails is reported as not detected, never as a zero breadth. Lines within one FWHM of another line are not tried, because the result would be a composite, nor are lines within three FWHM of a fitted peak, whose tail a single guided fit would share. A guided fit narrower than 0.7 × the expected FWHM is rejected, and each accepted guided line is subtracted before the next is tried. Lines below 0.5 % of the phase's strongest calculated line are not tried; a phase given by a cell alone has no intensities, and every line is tried. `--no-guided` (or `guided=False`) turns it off.
+**Guided fitting.** Given a phase, Longstone also fits the lines of the first phase that detection missed, at their calculated positions after the displacement correction. Each is fitted once, on the pattern with every accepted peak subtracted, with its centre held within 0.25 × the expected FWHM of the calculated position. Because the cell fixes the position, there is no search and no look-elsewhere penalty, so a guided line is accepted at 3σ on its fitted area instead of 5σ; every other acceptance test is the one used for detected peaks. A line that fails is reported as not detected, never as a zero breadth. Lines within one FWHM of another line are not tried, because the result would be a composite, nor are lines within three FWHM of a fitted peak, whose tail a single guided fit would share. A guided fit narrower than 0.7 × the expected FWHM is rejected, and each accepted guided line is subtracted before the next is tried. Lines below 0.5 % of the phase's strongest calculated line are not tried; a phase given by a cell alone has no intensities, and every line is tried. `--no-guided` (or `guided=False`) turns it off.
 
-Composite and ambiguous peaks keep every component in the report, the peaks CSV and the session file; they are never given one hkl label. Any line of any phase given counts, whatever its intensity, so leave out a phase that is not in the sample. Phases that share a name are renamed. The methods text names the phases, lists the reflections used by hkl and gives every exclusion with its reason. A phase that cannot be read stops the analysis with the reason, rather than running it unindexed. Without phases or excluded ranges, Völva behaves exactly as 4.1.3: a regression test checks the session record, both CSVs, the methods text and the report of the shipped examples against what 4.1.3 wrote.
+Composite and ambiguous peaks keep every component in the report, the peaks CSV and the session file; they are never given one hkl label. Any line of any phase given counts, whatever its intensity, so leave out a phase that is not in the sample. Phases that share a name are renamed. The methods text names the phases, lists the reflections used by hkl and gives every exclusion with its reason. A phase that cannot be read stops the analysis with the reason, rather than running it unindexed. Without phases or excluded ranges, Longstone behaves as Völva 4.1.3 did, apart from the uncertainties of fitted peaks, corrected in 4.3.2: with the old formula put back, a regression test checks the session record, both CSVs, the methods text and the report of the shipped examples against what 4.1.3 wrote.
 
 ### Reflection families in layered structures
 
-The fault analysis is off unless asked for, because the space groups that allow layer stacking also include graphite, MoS₂, MAX phases and NiAs types, for which it may not be wanted. When the first phase's space group allows it, the log says so. `--stacking auto` (or `AnalysisSettings(stacking="auto")`) takes the model from the space group: ABC stacking for R-3m and R3m (P3, O3) and two-layer stacking for P6₃/mmc and P6₃mc (P2, hcp, wurtzite); `--stacking abc` or `two-layer` sets it by hand. Völva then sorts the first phase's single reflections into families and fits them together. Indices are hexagonal, with c along the stacking direction; a rhombohedral cell is converted.
+The fault analysis is off unless asked for, because the space groups that allow layer stacking also include graphite, MoS₂, MAX phases and NiAs types, for which it may not be wanted. When the first phase's space group allows it, the log says so. `--stacking auto` (or `AnalysisSettings(stacking="auto")`) takes the model from the space group: ABC stacking for R-3m and R3m (P3, O3) and two-layer stacking for P6₃/mmc and P6₃mc (P2, hcp, wurtzite); `--stacking abc` or `two-layer` sets it by hand. Longstone then sorts the first phase's single reflections into families and fits them together. Indices are hexagonal, with c along the stacking direction; a rhombohedral cell is converted.
 
 Any fault that only shifts or turns whole layers sideways leaves every reflection with h − k = 3n sharp, and spreads the others along c* into rods of one breadth, B_rod, to first order the same at every l. A powder line samples the rod radially, so its breadth gains F × B_rod, where F = |l|/(c d*) = cos φ and φ is the angle between d* and c*. The families are:
 
@@ -209,7 +220,7 @@ By default the total sample breadths are fitted: with a realistic size distribut
 
 ### The fault analysis
 
-From the family fit Völva reports a stacking coherence length, Λ_c = 1/B_rod, which holds whatever the fault model, and converts B_rod into probabilities under each model. With d the interlayer spacing:
+From the family fit Longstone reports a stacking coherence length, Λ_c = 1/B_rod, which holds whatever the fault model, and converts B_rod into probabilities under each model. With d the interlayer spacing:
 
 - **ABC stacking (P3, O3).** Twins, β = 2d B_rod, and isolated inversions, α = 2d B_rod/1.5 = 4d B_rod/3 (Warren's fcc coefficients; Warren, 1969). Below 0.025 the first-order conversion is used; above 0.05, the calibration curve of the built-in recursion for the lines actually used; between the two they are blended linearly, so that the value does not jump (first order overestimates by about 5 % at 0.05). Above 0.20, or when an upper bound quoted at 2σ would exceed 0.20, no probability is quoted in the headline; the report and session file keep the value, marked out of range. A **shift test** refines a, c and the displacement from the unaffected lines (at least three) and asks whether the affected lines with l ≡ 1 and l ≡ 2 (mod 3) are shifted in opposite directions, in units of each line's breadth, at 2σ. Isolated inversions shift them oppositely by about 0.15 of the fault part of the breadth (l ≡ 1 to higher angle); twins hardly shift them. Measured against the whole observed breadth, which includes size and the instrument, real shifts are a fraction of that, so the test is weak on laboratory data. If the test finds such shifts, isolated inversions are favoured; otherwise both probabilities stand.
 - **Two-layer stacking (P2, hcp).** The **parity test**: persistent (growth) faults broaden the l even lines three times as much as the l odd lines; isolated (deformation) faults broaden both alike; strain varies smoothly with l and cannot make alternate lines differ (Warren's hcp result). The two slopes give both probabilities to first order: β = 2d (b_even − b_odd) and α = (4/3) d b_even − β. Odd lines broader than even lines are not explained by either fault and are handed over.
@@ -238,11 +249,11 @@ Each line's standard deviation in the fit and tests is at least 5 % of its bread
 
 ### Forward models
 
-Völva ships its own stacking-fault model, a numpy Hendricks–Teller recursion for an infinite crystal (Hendricks & Teller, 1942, in the matrix form of Treacy, Newsam & Deem, 1991). Layers are MO₂ slabs in two orientations. It covers four fault models: in ABC stacking, twins (the orientation persists and reverses with probability p) and isolated inversions (each slab inverted independently with probability p); in two-layer stacking, persistent faults (the alternation skips a flip) and isolated faults (one slab has the wrong orientation). To first order the rod's integral breadth in L, in units of 1/d, is coeff × p/2, with coeff 1 for twins, 1.5 for inversions, 1.5 and 0.5 for persistent faults on l even and l odd, and 1.5 for isolated faults (Warren, 1969). The recursion reproduces these to within about 2 % at p = 0.02 (the test allows 3 %), and its departure from them at larger p gives the calibration curve Völva uses. It also gives the direction of the peak shifts that the shift test looks for (l ≡ 1 up, l ≡ 2 down, for isolated inversions); the test uses that direction, not the predicted size. A test checks that the h − k = 3n rods carry no intensity between their Bragg points.
+Longstone ships its own stacking-fault model, a numpy Hendricks–Teller recursion for an infinite crystal (Hendricks & Teller, 1942, in the matrix form of Treacy, Newsam & Deem, 1991). Layers are MO₂ slabs in two orientations. It covers four fault models: in ABC stacking, twins (the orientation persists and reverses with probability p) and isolated inversions (each slab inverted independently with probability p); in two-layer stacking, persistent faults (the alternation skips a flip) and isolated faults (one slab has the wrong orientation). To first order the rod's integral breadth in L, in units of 1/d, is coeff × p/2, with coeff 1 for twins, 1.5 for inversions, 1.5 and 0.5 for persistent faults on l even and l odd, and 1.5 for isolated faults (Warren, 1969). The recursion reproduces these to within about 2 % at p = 0.02 (the test allows 3 %), and its departure from them at larger p gives the calibration curve Longstone uses. It also gives the direction of the peak shifts that the shift test looks for (l ≡ 1 up, l ≡ 2 down, for isolated inversions); the test uses that direction, not the predicted size. A test checks that the h − k = 3n rods carry no intensity between their Bragg points.
 
-If GSAS-II is installed (Toby & Von Dreele, 2013), `volva.forward.GSASIIDiffax` calls its DIFFaX routines (Treacy et al., 1991) to simulate a full-structure powder pattern for the twin, inversion and persistent models; the first validation runs used it as an independent generator, and the validation grid uses an explicit-stack generator (VALIDATION.md §7). The four-state isolated two-layer model is not offered through GSAS-II: in GSAS-II's DIFFaX it gave the 00l lines a quarter of the intensity the two-state models give, which is not yet understood. Any other package can offer a model by registering a callable under the entry-point group `volva.forward_models`; `volva.forward.registry()` lists what is available.
+If GSAS-II is installed (Toby & Von Dreele, 2013), `longstone.forward.GSASIIDiffax` calls its DIFFaX routines (Treacy et al., 1991) to simulate a full-structure powder pattern for the twin, inversion and persistent models; the first validation runs used it as an independent generator, and the validation grid uses an explicit-stack generator (VALIDATION.md §7). The four-state isolated two-layer model is not offered through GSAS-II: in GSAS-II's DIFFaX it gave the 00l lines a quarter of the intensity the two-state models give, which is not yet understood. Any other package can offer a model by registering a callable under the entry-point group `longstone.forward_models`; `longstone.forward.registry()` lists what is available.
 
-CIFs are read with [gemmi](https://gemmi.readthedocs.io/). Before gemmi sees a file, Völva repairs the faults that Eir's reading stage found in files from many programs, and records each change: non-ASCII and double-encoded spaces, `data_` followed by a space, repeated block names, unquoted multi-word space-group names, quoted numbers in the atom-site loop, loops of placeholders, several data blocks (the first may hold no atoms), and rhombohedral groups in the reverse setting (converted to obverse). When a file lists symmetry operators, they decide the group, because they fix the setting (rhombohedral or hexagonal axes, origin choice) that a symbol alone may not; a symbol naming a different group is reported. A file that gives only the space-group number is accepted when that number has a single setting, and refused otherwise. Cell parameters left out of a file are filled in only where the crystal system fixes them (b = a for hexagonal axes, for instance), with a note; gemmi itself would silently give such a block a 1 Å cubic cell. A cell within 0.1 % (lengths) and 0.1° (angles) of the space group's symmetry is made exact, with a note (γ = 119.99° becomes 120°); one further off is refused: NIST's own block for SRM 1979 gives γ = 90° for hexagonal ZnO. Monoclinic cells keep the angle of their unique axis, whichever it is. A cell given with a symbol uses the angles to choose rhombohedral or hexagonal axes.
+CIFs are read with [gemmi](https://gemmi.readthedocs.io/). Before gemmi sees a file, Longstone repairs the faults that Eir's reading stage found in files from many programs, and records each change: non-ASCII and double-encoded spaces, `data_` followed by a space, repeated block names, unquoted multi-word space-group names, quoted numbers in the atom-site loop, loops of placeholders, several data blocks (the first may hold no atoms), and rhombohedral groups in the reverse setting (converted to obverse). When a file lists symmetry operators, they decide the group, because they fix the setting (rhombohedral or hexagonal axes, origin choice) that a symbol alone may not; a symbol naming a different group is reported. A file that gives only the space-group number is accepted when that number has a single setting, and refused otherwise. Cell parameters left out of a file are filled in only where the crystal system fixes them (b = a for hexagonal axes, for instance), with a note; gemmi itself would silently give such a block a 1 Å cubic cell. A cell within 0.1 % (lengths) and 0.1° (angles) of the space group's symmetry is made exact, with a note (γ = 119.99° becomes 120°); one further off is refused: NIST's own block for SRM 1979 gives γ = 90° for hexagonal ZnO. Monoclinic cells keep the angle of their unique axis, whichever it is. A cell given with a symbol uses the angles to choose rhombohedral or hexagonal axes.
 
 ## Outputs
 
@@ -262,16 +273,16 @@ Every CSV starts with `#` header lines giving the version, run time, file checks
 | Setting | Default | Notes |
 |---|---|---|
 | Radiation | Cu Kα | *From file* for XRDML; *Custom* for other sources |
-| Fit Kα₂ | on | Turn off only for monochromatic (Kα₁) data. It must match the calibration; Völva refuses to report if not |
+| Fit Kα₂ | on | Turn off only for monochromatic (Kα₁) data. It must match the calibration; Longstone refuses to report if not |
 | Size reported as | L_vol (K = 1) | Sphere diameter (K = 4/3), or a custom K |
-| Background half-width | automatic | SNIP clipping width in **degrees**, set from peak widths. Völva warns if it is smaller than 1.5 × the widest FWHM |
+| Background half-width | automatic | SNIP clipping width in **degrees**, set from peak widths. Longstone warns if it is smaller than 1.5 × the widest FWHM |
 | Detection threshold | 5σ | Net peak area above a local baseline, in standard deviations of the local counting noise. Features narrower than the instrument allows are ignored |
 | Minimum fit R² | 0.90 | Fit quality needed to accept a peak. A weak peak with lower R² is still accepted if its residuals are within counting noise (χ²ν ≤ 1.5). Every accepted peak also needs a fitted area of at least 5σ and a width of at least 0.7 × the instrument FWHM |
 | Resolution limit | 1.2 | β_obs/β_inst below this flags a reflection as near the resolution limit. If most reflections are, only a lower bound is reported |
 
 ## Thresholds and where they come from
 
-Every default in `volva/constants.py` is marked there as sourced, with its reference, or unsourced, with what it was set on. This table matches it. Thresholds still written into the code are listed, marked the same way, in [docs/THRESHOLDS.md](docs/THRESHOLDS.md).
+Every default in `longstone/constants.py` is marked there as sourced, with its reference, or unsourced, with what it was set on. This table matches it. Thresholds still written into the code are listed, marked the same way, in [docs/THRESHOLDS.md](docs/THRESHOLDS.md).
 
 | Constant | Value | What it decides | Source |
 |---|---|---|---|
@@ -368,14 +379,14 @@ The synthetic sweep made for 4.1 gave these results (the tests themselves check 
 | 1–5 µm crystallites | reported as "> X nm" (always below the true size), never as a number |
 | Other checks | anisotropy detected when real, not flagged for noisy data; missing profile flagged; wrong wavelength caught by the LaB₆ position check; Kα₂ or radiation mismatch blocks the result; single-reflection and odd-setting edge cases; identical input gives identical output |
 
-Two caveats apply. The synthetic data use the same Voigt model that Völva assumes, so validation on real standards ([VALIDATION.md](VALIDATION.md)) is still needed. Small strain in very small crystallites (10 nm, e ≤ 0.15 %) is often not resolved; that is the detection limit of integral-breadth methods, and Völva reports it as mixed or unresolved rather than guessing.
+Two caveats apply. The synthetic data use the same Voigt model that Longstone assumes, so validation on real standards ([VALIDATION.md](VALIDATION.md)) is still needed. Small strain in very small crystallites (10 nm, e ≤ 0.15 %) is often not resolved; that is the detection limit of integral-breadth methods, and Longstone reports it as mixed or unresolved rather than guessing.
 
 ## Known limitations
 
 - Validated against one certified size standard so far (SRM 1979, synchrotron data; see the status note above). The run-specific 11-BM instrument profile is not public, so the 60 nm area-weighted column lengths, which depend most on it, came out 15 % low with a nominal profile. Validate on your own instrument.
 - Integral-breadth methods cannot separate a size distribution from crystallite shape. For that, use whole-powder-pattern modelling (*e.g.* WPPM, or TOPAS or GSAS-II with microstructure models). Heavy-tailed, super-Lorentzian peaks from a broad size distribution are detected and reported, but not modelled.
-- Stacking faults are treated only for layered structures with a stacking model (ABC and two-layer stacking; see [The fault analysis](#the-fault-analysis)), only to first order and with a calibration up to a fault probability of 0.20, and only when the lines that separate faulting from strain can be measured. Otherwise Völva says so and recommends a full fault refinement (FAULTS or TOPAS). Faults in structures with more than one stacking direction, such as fcc metals, are not treated.
-- A spread of crystallite shapes broadens lines between 00l and hk0 more than any single-shape size model predicts, and that excess goes into the fault term. On synthetic disc-shaped powders (thickness and diameter lognormal, log-SD 0.4) it gave ABC twin probabilities about 0.01 too high, more for small crystallites; Völva does not subtract it, and in ABC stacking it reports no faulting below d B_rod = 0.012 unless the control lines agree with the model (VALIDATION.md §7). The choice between the ellipsoid and the cylinder is not carried into the uncertainties.
+- Stacking faults are treated only for layered structures with a stacking model (ABC and two-layer stacking; see [The fault analysis](#the-fault-analysis)), only to first order and with a calibration up to a fault probability of 0.20, and only when the lines that separate faulting from strain can be measured. Otherwise Longstone says so and recommends a full fault refinement (FAULTS or TOPAS). Faults in structures with more than one stacking direction, such as fcc metals, are not treated.
+- A spread of crystallite shapes broadens lines between 00l and hk0 more than any single-shape size model predicts, and that excess goes into the fault term. On synthetic disc-shaped powders (thickness and diameter lognormal, log-SD 0.4) it gave ABC twin probabilities about 0.01 too high, more for small crystallites; Longstone does not subtract it, and in ABC stacking it reports no faulting below d B_rod = 0.012 unless the control lines agree with the model (VALIDATION.md §7). The choice between the ellipsoid and the cylinder is not carried into the uncertainties.
 - Strain is isotropic in all the linear methods. Anisotropic strain shows up as scatter and is reported as such, not modelled.
 - Asymmetry is fitted (split pseudo-Voigts), but reflections below about 20° 2θ, where axial divergence is strongest, deserve extra scrutiny.
 - Binary formats (.raw, .brml) are not read. Export the scan as .xy, .xrdml or a powder CIF.
@@ -384,19 +395,34 @@ Each is, or will be, an open issue.
 
 ## Versions
 
-The current version is **4.3.2**. [CHANGELOG.md](CHANGELOG.md) describes each change from 4.1.0, the rebuild of the 4.0 notebook as a package. The history in this repository before the first public release was rebuilt from dated copies of earlier versions, from the 1.1 desktop app of August 2025; [docs/HISTORY.md](docs/HISTORY.md) explains how, and what is missing.
+The current version is **1.0.0**. Numbers start again with the new name: Völva 4.3.2 was followed by Longstone 1.0.0, so any version of 4.3.2 or below named in this repository, from 4.0 up, is Völva's. A version has three parts:
 
-## Citing Völva
+- **the last** goes up for corrections (1.0.1);
+- **the middle** goes up for something new, or when results can change without an error being corrected (1.1.0);
+- **the first** goes up only when code or files that worked before stop working (2.0.0).
 
-Please cite the version you used (`volva-cli --version`). Each tagged release is archived on Zenodo with its own DOI; 4.3.2 is [10.5281/zenodo.25530481](https://doi.org/10.5281/zenodo.25530481). To cite Völva without a version, use the DOI for all versions, [10.5281/zenodo.24293731](https://doi.org/10.5281/zenodo.24293731), which always resolves to the latest. [CITATION.cff](CITATION.cff) lists every release's DOI in machine-readable form, and GitHub's "Cite this repository" button reads it.
+The changelog says whether results change, whichever number goes up. [CHANGELOG.md](CHANGELOG.md) describes each change from 4.1.0, the rebuild of the 4.0 notebook as a package. The history in this repository before the first public release was rebuilt from dated copies of earlier versions, from the 1.1 desktop app of August 2025; [docs/HISTORY.md](docs/HISTORY.md) explains how, and what is missing.
+
+## Citing Longstone
+
+Please cite the version you used (`longstone-cli --version`). Each tagged release is archived on Zenodo with its own DOI; the last as Völva, 4.3.2, is [10.5281/zenodo.25530481](https://doi.org/10.5281/zenodo.25530481). Cite a version by the name it had, so 4.3.2 and earlier as Völva. To cite Longstone without a version, use the DOI for all versions, [10.5281/zenodo.24293731](https://doi.org/10.5281/zenodo.24293731), which always resolves to the latest. [CITATION.cff](CITATION.cff) lists every release's DOI in machine-readable form, and GitHub's "Cite this repository" button reads it.
 
 ## Contributing
 
-Questions, bug reports and patterns Völva gets wrong are welcome as GitHub issues. [CONTRIBUTING.md](CONTRIBUTING.md) says what to include, and how to change the code.
+Questions, bug reports and patterns Longstone gets wrong are welcome as GitHub issues. [CONTRIBUTING.md](CONTRIBUTING.md) says what to include, and how to change the code.
+
+## Why Longstone
+
+<!-- The photo goes here once docs/images/longstone.jpg is in the repository:
+![Longstone Edge, a long limestone ridge, seen from the gritstone edges across the valley](docs/images/longstone.jpg)
+*Photo: Nik Reeves-McLaren, CC BY 4.0*
+-->
+
+Longstone Edge is a limestone ridge just north of Great Longstone, in the view from Curbar and Froggatt Edges. It was worked for fluorspar, the mineral fluorite, until 2010 (Hunter & Shaw, 2011). A tool that measures how small crystals are, named after a long ridge mined for them, seemed about right.
 
 ## Paid help
 
-Völva is free and open source. For paid help with diffraction data, its author also consults independently as [Norn Scientific](https://nornscientific.com).
+Longstone is free and open source. For paid help with diffraction data, its author also consults independently as [Norn Scientific](https://nornscientific.com).
 
 ## References
 
@@ -407,6 +433,7 @@ Völva is free and open source. For paid help with diffraction data, its author 
 - de Keijser, Langford, Mittemeijer & Vogels (1982) *J. Appl. Cryst.* 15, 308.
 - Halder & Wagner (1966) *Acta Cryst.* 20, 312.
 - Hendricks & Teller (1942) *J. Chem. Phys.* 10, 147.
+- Hunter & Shaw (2011) *Mercian Geol.* 17, 229.
 - Langford (1978) *J. Appl. Cryst.* 11, 10 (Voigt integral breadths).
 - Langford (1992) *NIST Spec. Publ.* 846, 110.
 - Langford & Louër (1982) *J. Appl. Cryst.* 15, 20 (doi:10.1107/S0021889882011297).

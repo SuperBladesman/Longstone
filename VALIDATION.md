@@ -1,10 +1,12 @@
-# Völva: validation
+# Longstone: validation
 
-**Purpose:** show, on this lab's instruments, that Völva reports crystallite size within agreed limits and never reports a size for crystallites beyond instrumental resolution. Complete this protocol before the tool is used for reported results.
+*Every run recorded here was made as Völva, 4.0 to 4.3.2. The rename to Longstone changed no calculation (CHANGELOG.md, 1.0.0).*
+
+**Purpose:** show, on this lab's instruments, that Longstone reports crystallite size within agreed limits and never reports a size for crystallites beyond instrumental resolution. Complete this protocol before the tool is used for reported results.
 
 ## 1. Before measuring: settle the convention
 
-Völva reports **L_vol**, the volume-weighted mean column length (integral breadth, K = 1). NIST SRM 1979 certifies L_vol for each reflection, so no conversion is needed. Do not compare with FWHM-based sizes or with K = 0.9/0.94 values.
+Longstone reports **L_vol**, the volume-weighted mean column length (integral breadth, K = 1). NIST SRM 1979 certifies L_vol for each reflection, so no conversion is needed. Do not compare with FWHM-based sizes or with K = 0.9/0.94 values.
 
 ## 2. Materials
 
@@ -42,7 +44,7 @@ Save each run's export bundle; the `_session.json` file is the record.
 
 ## 5. Results log (fill in)
 
-| Date | Material | Mount / operator | Step (°) | Profile file | Völva version | Headline | Per-line within limit (n/N) | Pass? |
+| Date | Material | Mount / operator | Step (°) | Profile file | Longstone version | Headline | Per-line within limit (n/N) | Pass? |
 |---|---|---|---|---|---|---|---|---|
 | | | | | | 4.1.2 | | | |
 
@@ -52,14 +54,14 @@ Re-run the SRM 1979 check after any of the following:
 
 - a change of optics, detector or tube;
 - a new instrument profile made with a different standard lot;
-- any Völva release that changes `profiles.py`, `peaks.py`, `correction.py` or `methods.py`.
+- any Longstone release that changes `profiles.py`, `peaks.py`, `correction.py` or `methods.py`.
 
 ## 7. Stacking faults (4.2): validation on synthetic patterns
 
-**Status, 18th December 2026: for ABC stacking on synthetic laboratory Cu Kα patterns (10–100° 2θ, no strain), the validation grid (#65, below) sets a working range. Faults are detected from a twin probability of about 0.025. Reported probabilities carry an additive offset of about +0.01 for powders with a spread of crystallite shapes, which Völva does not subtract. Between 0.05 and 0.10, the mean value less that offset is within 5 % of the truth; single patterns scatter by 10–15 %. Median sizes come back 1–8 % low. The *Faulted* verdict is reached in 30 of 54 patterns at 0.05 and 7 of 54 at 0.10 (rerun of 22nd December, §10), most of the rest being reported as not separated from strain. An in-plane microstrain is read largely as a smaller L_ab and moved the probability by up to 0.015 on the line set tested (#71, below); cross strain and intergrowths are not covered. Two-layer stacking was tested on a small synthetic sample and on NIST's SRM 1979 ZnO, against information values only (§8). The fault analysis has not yet been tested on measured patterns of a layered oxide. The earlier runs below are kept as found.**
+**Status, 18th December 2026: for ABC stacking on synthetic laboratory Cu Kα patterns (10–100° 2θ, no strain), the validation grid (#65, below) sets a working range. Faults are detected from a twin probability of about 0.025. Reported probabilities carry an additive offset of about +0.01 for powders with a spread of crystallite shapes, which Longstone does not subtract. Between 0.05 and 0.10, the mean value less that offset is within 5 % of the truth; single patterns scatter by 10–15 %. Median sizes come back 1–8 % low. The *Faulted* verdict is reached in 30 of 54 patterns at 0.05 and 7 of 54 at 0.10 (rerun of 22nd December, §10), most of the rest being reported as not separated from strain. An in-plane microstrain is read largely as a smaller L_ab and moved the probability by up to 0.015 on the line set tested (#71, below); cross strain and intergrowths are not covered. Two-layer stacking was tested on a small synthetic sample and on NIST's SRM 1979 ZnO, against information values only (§8). The fault analysis has not yet been tested on measured patterns of a layered oxide. The earlier runs below are kept as found.**
 
 ### Generator
-Patterns are made with GSAS-II's DIFFaX routines (Treacy, Newsam & Deem, 1991; Toby & Von Dreele, 2013) through `volva.forward.GSASIIDiffax`. The script is `validation/generate.py`, and the run used GSAS-II from its public GitHub repository with `pydiffax` compiled with f2py. The model is P3-like: an MO₂ slab (M = Mn, O at ±0.18 d, Na0.67 half-way between slabs above M), a = 2.89 Å, d = 5.6 Å, N slabs per crystal and a lateral width W. It is illustrative, not a refined structure. The faults are the twin and isolated-inversion models of `volva.forward`. Each sample pattern is convolved with the shipped synthetic instrument profile (`examples/SYNTHETIC_LaB6_profile.json`). Cu Kα₂ is added, the pattern is resampled to the 0.0217° step of a typical laboratory scan over 10–100°, scaled to 8000 counts at the strongest point over a background of about 200, and given Poisson noise. The noise-free DIFFaX output is kept in `validation/sample/`. The .xy patterns are not committed (the repository ignores *.xy): `validation/run.py` remakes them exactly from that output when they are missing, so the analysis can be rerun without GSAS-II. The table below is from patterns remade that way.
+Patterns are made with GSAS-II's DIFFaX routines (Treacy, Newsam & Deem, 1991; Toby & Von Dreele, 2013) through `longstone.forward.GSASIIDiffax`. The script is `validation/generate.py`, and the run used GSAS-II from its public GitHub repository with `pydiffax` compiled with f2py. The model is P3-like: an MO₂ slab (M = Mn, O at ±0.18 d, Na0.67 half-way between slabs above M), a = 2.89 Å, d = 5.6 Å, N slabs per crystal and a lateral width W. It is illustrative, not a refined structure. The faults are the twin and isolated-inversion models of `longstone.forward`. Each sample pattern is convolved with the shipped synthetic instrument profile (`examples/SYNTHETIC_LaB6_profile.json`). Cu Kα₂ is added, the pattern is resampled to the 0.0217° step of a typical laboratory scan over 10–100°, scaled to 8000 counts at the strongest point over a background of about 200, and given Poisson noise. The noise-free DIFFaX output is kept in `validation/sample/`. The .xy patterns are not committed (the repository ignores *.xy): `validation/run.py` remakes them exactly from that output when they are missing, so the analysis can be rerun without GSAS-II. The table below is from patterns remade that way.
 
 ### First run (small set), after the review fixes
 - Set: twin and isolated inversion, p = 0, 0.01, 0.02, 0.05, 0.10, 0.20, N = 40 (22.4 nm), W = 20 nm, no strain, three noise draws each. That is 11 cases and 33 patterns.
@@ -181,7 +183,7 @@ The files in `validation/grid/` are now those of the rerun of 22nd December with
 
 **Working range** for ABC stacking on laboratory Cu Kα data:
 - faults are detected from a twin probability of about 0.025;
-- reported probabilities carry an offset of about +0.01 for powders with a spread of crystallite shapes, which Völva does not subtract, because it depends on that spread;
+- reported probabilities carry an offset of about +0.01 for powders with a spread of crystallite shapes, which Longstone does not subtract, because it depends on that spread;
 - between 0.05 and 0.10 the value less that offset is within 5 % of the truth.
 
 ### In-plane microstrain (#71): 16th December 2026
@@ -207,7 +209,7 @@ The files in `validation/grid/` are now those of the rerun of 22nd December with
 
 The sign is not established beyond this line set. An in-plane strain also broadens the affected lines, by an amount that depends on their in-plane spacing (10l, 20l), and the smaller L_ab absorbs that differently in each family. So the shift it gives the fault term depends on which affected lines are fitted.
 
-**What Völva does about it.** When the unaffected lines that set or test the in-plane size share one in-plane spacing, Völva:
+**What Longstone does about it.** When the unaffected lines that set or test the in-plane size share one in-plane spacing, Longstone:
 - adds a caution naming them;
 - says in the headline that the fault values hold only if those lines are broadened by size alone;
 - for *not separated*, gives its bounds only on that condition.
@@ -220,22 +222,22 @@ This is a count of in-plane spacings, not a threshold, and every pattern here ge
 
 ### Data
 NIST released the data behind both certificates (data release mds2-2269, https://doi.org/10.18434/M32269):
-- `srm_1979_cifs_20201110a.zip`: nine pdCIF files from APS 11-BM (λ = 0.41419 Å, capillary), five bottles of the 15 nm powder and four of the 60 nm powder. Each holds the measured pattern, the same pattern on a corrected angle scale, and NIST's recomputed fit; Völva reads the corrected measured block.
+- `srm_1979_cifs_20201110a.zip`: nine pdCIF files from APS 11-BM (λ = 0.41419 Å, capillary), five bottles of the 15 nm powder and four of the 60 nm powder. Each holds the measured pattern, the same pattern on a corrected angle scale, and NIST's recomputed fit; Longstone reads the corrected measured block.
 - `srm_660c_cifs_20201029_081700.zip`: 20 laboratory scans of SRM 660c LaB₆ (NIST divergent-beam diffractometer, Cu Kα, post-specimen graphite analyser), segmented around the peaks.
 
 The files are not in the repository. Unpack the zips and run `python validation/srm1979.py FOLDER` and `python validation/srm660c_null.py FOLDER`; the outputs are in `validation/results_srm1979/`. The certified values (Tables 3–5 of Cline *et al.*, 2020, *J. Res. NIST* 125, 125020) are in `validation/srm1979_certified.json`.
 
 ### What is compared
-NIST certifies ⟨L⟩area and ⟨L⟩vol for 22 reflections of each powder, from Fourier transforms of the individual 11-BM profiles. They are apparent values: each includes every kind of sample broadening (size, faults, strain). Völva's equivalents need no model: ⟨L⟩vol = λ / (β cos θ) from the integral breadth of the sample profile, and ⟨L⟩area = λ / (2 β_L cos θ) from its Lorentzian part (a Voigt's Fourier coefficients are exp(−2β_C L − πβ_G² L²), so the initial slope gives ⟨L⟩area = 1/2β_C). Each value is the mean over the bottles, against the certified value and its expanded (k = 2) Type A+B uncertainty.
+NIST certifies ⟨L⟩area and ⟨L⟩vol for 22 reflections of each powder, from Fourier transforms of the individual 11-BM profiles. They are apparent values: each includes every kind of sample broadening (size, faults, strain). Longstone's equivalents need no model: ⟨L⟩vol = λ / (β cos θ) from the integral breadth of the sample profile, and ⟨L⟩area = λ / (2 β_L cos θ) from its Lorentzian part (a Voigt's Fourier coefficients are exp(−2β_C L − πβ_G² L²), so the initial slope gives ⟨L⟩area = 1/2β_C). Each value is the mean over the bottles, against the certified value and its expanded (k = 2) Type A+B uncertainty.
 
-**Phase.** `validation/srm1979_ZnO_15nm.cif` and `_60nm.cif` hold NIST's atom sites with the certified cells. NIST's own block gives γ = 90° and no b, α or β for this hexagonal cell; Völva now refuses a cell that lacks the space group's symmetry, so the CIF was written out in full.
+**Phase.** `validation/srm1979_ZnO_15nm.cif` and `_60nm.cif` hold NIST's atom sites with the certified cells. NIST's own block gives γ = 90° and no b, α or β for this hexagonal cell; Longstone now refuses a cell that lacks the space group's symmetry, so the CIF was written out in full.
 
 **Instrument.** The run-specific 11-BM calibration (a high-resolution SRM 660c scan) is not in the release. The nominal GSAS-II parameters for APS 11-BM at 30 keV were used (`defaultIparms.py`: U 1.163, V −0.126, W 0.063 centideg², X = Y = 0), an instrument FWHM of 0.006–0.010°, purely Gaussian, against sample breadths of about 0.2° (15 nm) and 0.03° (60 nm).
 
 ### Per-line results (all 2θ, nominal instrument profile)
-Völva / certified ± U, in nm; **✗** marks a value outside the certified uncertainty.
+Longstone / certified ± U, in nm; **✗** marks a value outside the certified uncertainty.
 
-| hkl (NIST) | Warren class | 15 nm ⟨L⟩vol: Völva / certified | 15 nm ⟨L⟩area | 60 nm ⟨L⟩vol | 60 nm ⟨L⟩area |
+| hkl (NIST) | Warren class | 15 nm ⟨L⟩vol: Longstone / certified | 15 nm ⟨L⟩area | 60 nm ⟨L⟩vol | 60 nm ⟨L⟩area |
 |---|---|---|---|---|---|
 | 010 | unaffected | 26.7 / 26.5 ± 2.9 | 18.2 / 18.4 ± 3.0 | 116.7 / 112.4 ± 12.8 | 65.2 / 76.1 ± 15.5 |
 | 002 | unaffected | 29.1 / 28.6 ± 3.0 | 19.8 / 18.9 ± 3.1 | 107.4 / 106.0 ± 12.0 | 64.6 / 75.5 ± 12.3 |
@@ -281,7 +283,7 @@ What this shows:
 - **The two outliers at 15 nm** are weak, broad lines: 024 (an l-even affected line, the broadest in the pattern) and the ⟨L⟩area of 210.
 
 ### Stacking faults (information values, not certified)
-NIST's TOPAS fits (Table 2 of Cline *et al.*; Warren model, spherical log-normal crystallites, Lorentzian strain) give fault probabilities as information values. Völva's two-layer analysis (`stacking="auto"`; mean of the bottles, with the spread between bottles in brackets):
+NIST's TOPAS fits (Table 2 of Cline *et al.*; Warren model, spherical log-normal crystallites, Lorentzian strain) give fault probabilities as information values. Longstone's two-layer analysis (`stacking="auto"`; mean of the bottles, with the spread between bottles in brackets):
 
 | | Range | Verdict | Growth faults β | Deformation faults α | L_c / L_ab (nm) | Strain e |
 |---|---|---|---|---|---|---|
@@ -292,11 +294,11 @@ NIST's TOPAS fits (Table 2 of Cline *et al.*; Warren model, spherical log-normal
 | NIST, 11-BM | | | 0.0126 (15 nm), 0.00157 (60 nm) | 0.0012, 0.00028 | ⟨L⟩vol 31.4, 138.9 (spheres) | ε₀ = 200, 73 × 10⁻⁶ (TOPAS Lorentzian strain, a different quantity) |
 | NIST, laboratory | | | 0.0108, 0.00147 | 0.0016, 0.00035 | 31.7, 128.3 | |
 
-- At 60 nm Völva's sizes agree with NIST's, the growth-fault probability is 11 % below NIST's 11-BM value, and the deformation-fault probability agrees. At 15 nm the growth-fault probability is 24 % below NIST's 11-BM value and 11 % below their laboratory value; the deformation-fault probability is twice NIST's. The sum, α + β, is about 12 % below NIST's (0.0121 against 0.0138); the split between the two is the less certain part.
+- At 60 nm Longstone's sizes agree with NIST's, the growth-fault probability is 11 % below NIST's 11-BM value, and the deformation-fault probability agrees. At 15 nm the growth-fault probability is 24 % below NIST's 11-BM value and 11 % below their laboratory value; the deformation-fault probability is twice NIST's. The sum, α + β, is about 12 % below NIST's (0.0121 against 0.0138); the split between the two is the less certain part.
 - The ellipsoid is kept for every bottle: the cylinder is taken only when its Akaike criterion is lower by more than 2, and on these data it never is.
 - Over the full range the 15 nm verdict is *not explained*: the lines beyond d* ≈ 12 nm⁻¹ crowd together, their residuals are large (214, 321) and the control lines are broadened too. NIST found the same limit with whole-pattern fitting: beyond d* = 13 nm⁻¹ the Warren model's hkl dependence no longer matched their ⟨L⟩area values (Cline *et al.*, 2020, §7). Limiting the range to the resolved lines is the user's decision, and the verdict lists the lines with the largest residuals to help make it.
 - At 60 nm over the full range, no control line in three bottles was strong enough to detect the cross strain that would explain the faults. The joint fit (faults and cross strain refitted together over lines of more than one |hk|) rejects cross strain alone. Its growth-fault probability matches the certified range (0.0014); its deformation-fault probability is lower (0.00015, SD 0.00010, against 0.0003), at the edge of what these data resolve.
-- **Rerun of 22nd December 2026** (corrected peak uncertainties, §10; the files in `validation/results_srm1979/` are this run's, the text and tables above the first run's). ⟨L⟩vol and ⟨L⟩area: the same counts and medians. Certified range: the same verdicts and probabilities, sizes within 0.2 nm. 60 nm, all 2θ: *Faulted* in 4/4, now all by the joint fit, growth 0.0014 as before, deformation 0.0001 (SD 0.00003), further below NIST's 0.0003, and L_c / L_ab 130.4 / 141.5 nm. With no instrument profile Völva no longer assesses faults (since 4.3.1). SRM 660c as a sample: still no size for any of the 19 scans, L_vol > 149–196 nm.
+- **Rerun of 22nd December 2026** (corrected peak uncertainties, §10; the files in `validation/results_srm1979/` are this run's, the text and tables above the first run's). ⟨L⟩vol and ⟨L⟩area: the same counts and medians. Certified range: the same verdicts and probabilities, sizes within 0.2 nm. 60 nm, all 2θ: *Faulted* in 4/4, now all by the joint fit, growth 0.0014 as before, deformation 0.0001 (SD 0.00003), further below NIST's 0.0003, and L_c / L_ab 130.4 / 141.5 nm. With no instrument profile Longstone no longer assesses faults (since 4.3.1). SRM 660c as a sample: still no size for any of the 19 scans, L_vol > 149–196 nm.
 - The numbers in this section rest on the nominal 11-BM instrument profile. The per-line ⟨L⟩vol at 60 nm depends on it (table above: 0/22 within U with the instrument widths doubled); the fault probabilities hardly do (60 nm growth 0.0014 with no instrument correction, 0.0016 with the widths doubled).
 
 ### Repeating it in the desktop application
@@ -327,28 +329,28 @@ Scan 100a calibrated the instrument; the other 19 scans were analysed as samples
 ### Still to do
 - The run-specific 11-BM instrument profile, to settle the 60 nm ⟨L⟩area.
 - The IUCr CPD ceria round robin (Balzar *et al.*, 2004): its data could not be fetched from here.
-- Laboratory data on SRM 1979 (the protocol in §§1–5) on the instruments Völva will be used on.
+- Laboratory data on SRM 1979 (the protocol in §§1–5) on the instruments Longstone will be used on.
 
 ## 9. Quadrature against component-wise removal of the instrument (18th December 2026)
 
 **Status: a benchmark, not a pass or fail test. Script `validation/quadrature_benchmark.py`; outputs in `validation/results_quadrature/` (`summary.json` and one CSV per part).**
 
-A common way to remove the instrument's contribution is to subtract the standard's total peak width from the observed one in quadrature, FWHM_s = (FWHM_obs² − FWHM_inst²)^½. That is exact only when both profiles are Gaussian. Völva removes the instrument component by component: Gaussian widths in quadrature, Lorentzian widths linearly. That is exact for Voigt profiles, because the convolution of two Voigt functions is a Voigt function whose Gaussian widths add in quadrature and whose Lorentzian widths add linearly. This section measures what the difference does to a size.
+A common way to remove the instrument's contribution is to subtract the standard's total peak width from the observed one in quadrature, FWHM_s = (FWHM_obs² − FWHM_inst²)^½. That is exact only when both profiles are Gaussian. Longstone removes the instrument component by component: Gaussian widths in quadrature, Lorentzian widths linearly. That is exact for Voigt profiles, because the convolution of two Voigt functions is a Voigt function whose Gaussian widths add in quadrature and whose Lorentzian widths add linearly. This section measures what the difference does to a size.
 
-**Instruments.** NIST's SRM 660c laboratory scan 100a (divergent beam, Cu Kα, graphite analyser; data release mds2-2269), calibrated by Völva: Gaussian FWHM 0.054°, 0.048° and 0.049° and Lorentzian FWHM 0.033°, 0.040° and 0.076° at 2θ = 25°, 60° and 120°. For comparison, the shipped synthetic profile (`examples/SYNTHETIC_LaB6_profile.json`).
+**Instruments.** NIST's SRM 660c laboratory scan 100a (divergent beam, Cu Kα, graphite analyser; data release mds2-2269), calibrated by Longstone: Gaussian FWHM 0.054°, 0.048° and 0.049° and Lorentzian FWHM 0.033°, 0.040° and 0.076° at 2θ = 25°, 60° and 120°. For comparison, the shipped synthetic profile (`examples/SYNTHETIC_LaB6_profile.json`).
 
 **Sample.** CeO₂, 13 reflections from 25° to 120° 2θ, size broadening only: a Lorentzian whose integral breadth gives the stated ⟨L⟩vol.
 
 **Three parts.**
 - **A, exact algebra.** Observed widths computed exactly, with no fit and no noise; both corrections applied. Component-wise removal recovers the sample width exactly by construction.
-- **B, through the fit.** Synthetic patterns with the same instrument (Cu Kα doublet, Poisson noise, three noise draws per size, 200 Monte Carlo draws) analysed by Völva. For each fitted line, the sample width from Völva's correction and the one from quadrature subtraction of the fitted total widths are compared with the truth. The patterns use Völva's own Voigt model, so this part shows that fitting does not change the conclusion of part A; it does not test the model.
+- **B, through the fit.** Synthetic patterns with the same instrument (Cu Kα doublet, Poisson noise, three noise draws per size, 200 Monte Carlo draws) analysed by Longstone. For each fitted line, the sample width from Longstone's correction and the one from quadrature subtraction of the fitted total widths are compared with the truth. The patterns use Longstone's own Voigt model, so this part shows that fitting does not change the conclusion of part A; it does not test the model.
 - **C, measured data.** NIST's SRM 1979 patterns (§8), nominal 11-BM profile; both corrections applied to the same fits.
 
 A size from either correction divided by the true size equals the true sample width divided by the corrected width, whatever constant then turns a width into a size.
 
 **Size from the correction / true size** (median over lines; in part B, range over 39 lines from three draws):
 
-| ⟨L⟩vol | A: NIST 660c lab, quadrature | A: shipped profile, quadrature | B: NIST 660c lab, quadrature | B: NIST 660c lab, component-wise | B: Völva's reported ⟨L⟩vol |
+| ⟨L⟩vol | A: NIST 660c lab, quadrature | A: shipped profile, quadrature | B: NIST 660c lab, quadrature | B: NIST 660c lab, component-wise | B: Longstone's reported ⟨L⟩vol |
 |---|---|---|---|---|---|
 | 5 nm | 0.97 | 0.98 | | | |
 | 10 nm | 0.94 | 0.96 | 0.94 (0.93–0.95) | 1.00 (0.98–1.02) | 10.1 nm |
@@ -357,11 +359,11 @@ A size from either correction divided by the true size equals the true sample wi
 | 100 nm | 0.64 | 0.68 | 0.64 (0.62–0.66) | 1.00 (0.92–1.04) | 99.2–100.1 nm |
 | 200 nm | 0.50 | 0.54 | | | |
 
-- **Quadrature makes sizes too small, by more as the crystallites grow.** On the NIST laboratory instrument the shortfall is 6 % at 10 nm, 23 % at 50 nm and 36 % at 100 nm. It grows as the instrument becomes a larger share of the observed width: mostly because the instrument's Lorentzian part should be subtracted linearly, and partly because a Lorentzian sample width does not add to a Gaussian one in quadrature (the cause of part C's 5.5 %). In part B Völva kept every line at every size fitted (10–100 nm); at 200 nm, which was not fitted, the observed FWHM is still 1.28–1.47 times the instrument's.
-- **The fit does not change this.** Part B's medians reproduce part A's to within 0.01 (single lines differ by up to 0.03). Völva's component-wise correction recovers the true width, per line within −8 % to +4 % as a size, and its reported ⟨L⟩vol within 1 %.
+- **Quadrature makes sizes too small, by more as the crystallites grow.** On the NIST laboratory instrument the shortfall is 6 % at 10 nm, 23 % at 50 nm and 36 % at 100 nm. It grows as the instrument becomes a larger share of the observed width: mostly because the instrument's Lorentzian part should be subtracted linearly, and partly because a Lorentzian sample width does not add to a Gaussian one in quadrature (the cause of part C's 5.5 %). In part B Longstone kept every line at every size fitted (10–100 nm); at 200 nm, which was not fitted, the observed FWHM is still 1.28–1.47 times the instrument's.
+- **The fit does not change this.** Part B's medians reproduce part A's to within 0.01 (single lines differ by up to 0.03). Longstone's component-wise correction recovers the true width, per line within −8 % to +4 % as a size, and its reported ⟨L⟩vol within 1 %.
 - **On SRM 1979 the two corrections cannot be told apart by the certificate.** Quadrature gives sizes 0.2 % smaller than component-wise removal for the 15 nm powder and 5.5 % smaller for the 60 nm powder (medians over every fitted single line of every bottle; 0.1 % and 5.3 % over the certified lines alone), and both agree with the certified ⟨L⟩vol within its uncertainty for the same lines (21 of 22 and 22 of 22). The nominal 11-BM profile is narrow and has no Lorentzian part; the 5.5 % comes from the sample's own Lorentzian part, which quadrature on total widths also mishandles. A test that separates the two corrections on measured data needs a laboratory instrument and a certified powder (§§1–5).
 
-The files are those of a rerun on 22nd December (§10): part A's medians are unchanged to 0.001 and part B's to 0.01; Völva's reported sizes at 100 nm are 99.1–99.4 nm.
+The files are those of a rerun on 22nd December (§10): part A's medians are unchanged to 0.001 and part B's to 0.01; Longstone's reported sizes at 100 nm are 99.1–99.4 nm.
 
 Not covered: sample profiles with a Gaussian part (strain, or a broad size distribution; parts A and B use a pure Lorentzian sample, so the percentages above hold for that case), asymmetric instrument profiles and instruments other than the two above. The comparison is of FWHM; the guide (docs/guide/04-instrument.md) also discusses quadrature on integral breadths. Rerun with `python validation/quadrature_benchmark.py --srm660c FOLDER --srm1979 FOLDER` on the unpacked zips of mds2-2269.
 
@@ -369,7 +371,7 @@ Not covered: sample profiles with a Gaussian part (strain, or a broad size distr
 
 **Status: the quoted uncertainty of a fitted width now matches the real scatter between repeated measurements, for peaks limited by counting noise. It does not for very broad, overlapping peaks. Scripts `validation/peak_uncertainties.py` and `validation/cross_strain.py`; outputs in `validation/results_peak_uncertainties/`.**
 
-**The fault.** Völva fits every point of a peak with the same weight. To 4.3.1 it also worked out the uncertainty of the result as if every point had the same noise. Counting noise grows with intensity, so the top of a sharp peak, which decides its width, is much noisier than its feet, and the quoted uncertainty was too small. The covariance is now (JᵀJ)⁻¹ JᵀSJ (JᵀJ)⁻¹, with S the noise variance of each point, scaled by the residual sum of squares over the value S predicts for it. The fit itself is unchanged, so no fitted width moves.
+**The fault.** Longstone fits every point of a peak with the same weight. To 4.3.1 it also worked out the uncertainty of the result as if every point had the same noise. Counting noise grows with intensity, so the top of a sharp peak, which decides its width, is much noisier than its feet, and the quoted uncertainty was too small. The covariance is now (JᵀJ)⁻¹ JᵀSJ (JᵀJ)⁻¹, with S the noise variance of each point, scaled by the residual sum of squares over the value S predicts for it. The fit itself is unchanged, so no fitted width moves.
 
 **Why not a weighted fit?** Weighting each point by 1/noise is the obvious alternative, so it was run beside the other two.
 
@@ -385,7 +387,7 @@ Not covered: sample profiles with a Gaussian part (strain, or a broad size distr
 
 Weak is a tenth of the counts; 11 reflections were fitted often enough there at 20 nm. At 10 nm one overlapped reflection scatters by over ten times its uncertainty in all three. The weighted fit's widths scatter as much as the unweighted fit's: 5 % less at best (20 nm, strong), otherwise within 2 %.
 
-**B. What changes in an analysis** (24 noise draws per case, default settings, 4.3.1's uncertainties against the present ones). Fitted widths are the same, but Völva uses uncertainties to decide things, for example whether a peak's Gaussian part is real, so some later numbers move.
+**B. What changes in an analysis** (24 noise draws per case, default settings, 4.3.1's uncertainties against the present ones). Fitted widths are the same, but Longstone uses uncertainties to decide things, for example whether a peak's Gaussian part is real, so some later numbers move.
 
 | Case | Reported size / true | Lines within 2 s.u. of the truth | Strain called resolved |
 |---|---|---|---|
@@ -401,7 +403,7 @@ Weak is a tenth of the counts; 11 reflections were fitted often enough there at 
 - **Strain-free sizes** move by at most 0.3 %.
 - **A faint strain is found less often.** At 0.03 % it was called resolved in 21 of 24 and now in 13, and the mean size is 1.1 % lower for it. No strain-free pattern was called strained by either.
 - **Peaks of 5–10 nm.** Their errors come from overlap and background, which a counting-noise uncertainty does not contain, before or after this change.
-- **Very few counts.** Where most points hold no counts the local noise cannot be estimated; Völva then takes it as uniform, and the uncertainties are still too small, as they were.
+- **Very few counts.** Where most points hold no counts the local noise cannot be estimated; Longstone then takes it as uniform, and the uncertainties are still too small, as they were.
 
 **C. SRM 660c** (NIST, the same LaB₆ in 20 scans, 24 reflections): the ratio of part A is 1.81 (0.69–2.43) to 4.3.1, 1.04 (0.45–1.39) now and 1.18 (0.51–1.78) with weights. The weighted widths scatter slightly more between scans (1.45 % against 1.37 %) and lie further from the smooth instrument curve (0.0013° against 0.0010°), but η scatters less (0.015 against 0.019).
 
@@ -414,7 +416,7 @@ Weak is a tenth of the counts; 11 reflections were fitted often enough there at 
 | 15 nm, ⟨L⟩area | 20 of 22, 0.979 | 20 of 22, 0.979 | 20 of 22, 0.987 |
 | 60 nm, ⟨L⟩area | 13 of 22, 0.856 | 13 of 22, 0.856 | **19 of 22, 0.887** |
 
-- **Decision: correct the uncertainties, keep the unweighted fit.** Weights make the widths no more precise and leave ⟨L⟩vol, the size Völva reports, where it was.
+- **Decision: correct the uncertainties, keep the unweighted fit.** Weights make the widths no more precise and leave ⟨L⟩vol, the size Longstone reports, where it was.
 - **What that gives up.** Weights do improve ⟨L⟩area on the 60 nm powder, which rests on the Lorentzian tails, though the 15 nm powder's deviations grow (r.m.s. 14 % against 12 %). If area-weighted sizes become a headline result, this should be looked at again.
 
 **E. Faults or cross strain?** Larger uncertainties let a control line agree with the fault-free model more easily, so its word alone is no longer taken: if a joint fit of faults and an a–c cross strain to every line finds a cross strain above 2σ, the agreement is overturned. ABC-stacked patterns, 40 noise draws each; *Faulted* verdicts, with the range of B_rod they give:

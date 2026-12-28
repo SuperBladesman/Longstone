@@ -1,12 +1,12 @@
 """
-Faults, an a–c cross strain, or both: does Völva tell them apart? (VALIDATION.md section 10)
+Faults, an a–c cross strain, or both: does Longstone tell them apart? (VALIDATION.md section 10)
 
 Synthetic ABC-stacked patterns (tests/synth.py, L_c 20 nm, L_ab 40 nm, Poisson noise) with a known fault term B_rod and
 a known cross strain s, 40 noise draws each, analysed with 200 Monte Carlo draws.
 
-    python validation/cross_strain.py [--draws 40] [--volva FOLDER] [--label NAME]
+    python validation/cross_strain.py [--draws 40] [--package FOLDER] [--label NAME]
 
---volva runs another copy of Völva (a checkout of an earlier release) on the same patterns.
+--package runs another copy of Longstone (a checkout of an earlier release) on the same patterns.
 Writes validation/results_peak_uncertainties/e_cross_strain_NAME.csv, one row per pattern.
 """
 
@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import collections
 import csv
+import importlib
 import os
 import sys
 import warnings
@@ -29,16 +30,20 @@ CASES = ((0.02, 0.0075), (0.02, 0.004), (0.0, 0.0075), (0.02, 0.0), (0.0, 0.0))
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--draws", type=int, default=40)
-    ap.add_argument("--volva", default=ROOT, help="folder that holds the volva package to test")
+    ap.add_argument("--package", default=ROOT, help="folder that holds the package to test (longstone, or volva up to 4.3.2)")
     ap.add_argument("--label", default="now")
     a = ap.parse_args(argv)
-    sys.path[:0] = [a.volva, os.path.join(ROOT, "tests")]
+    sys.path[:0] = [a.package, os.path.join(ROOT, "tests")]
     warnings.simplefilter("ignore")
+    if not os.path.isdir(os.path.join(a.package, "longstone")):      # an earlier release, as Völva
+        sys.modules["longstone"] = importlib.import_module("volva")
+        for part in ("constants", "instrument", "io", "pipeline", "cif", "indexing"):
+            sys.modules[f"longstone.{part}"] = importlib.import_module(f"volva.{part}")
     import synth
-    from volva.constants import WAVELENGTHS
-    from volva.instrument import calibrate_from_standard
-    from volva.io import Pattern
-    from volva.pipeline import AnalysisSettings, run_analysis
+    from longstone.constants import WAVELENGTHS
+    from longstone.instrument import calibrate_from_standard
+    from longstone.io import Pattern
+    from longstone.pipeline import AnalysisSettings, run_analysis
     t, y, _ = synth.pattern(synth.LAB6(), None, 0, seed=101)
     prof = calibrate_from_standard(Pattern(t, y, path="lab6.xy"), WAVELENGTHS["Cu Ka"])[0]
     cell = [2.89, 2.89, 16.8, 90, 90, 120]

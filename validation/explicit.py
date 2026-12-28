@@ -1,7 +1,7 @@
 """
 An independent generator for the 4.2 validation: explicit stacking sequences, exact finite stacks.
 
-Nothing here shares code with volva.forward's Hendricks–Teller recursion:
+Nothing here shares code with longstone.forward's Hendricks–Teller recursion:
 - each crystal is a stack of N MO2 slabs whose orientations are drawn by Monte Carlo from the fault
   model (twin, inversion, persistent or isolated), and its scattering amplitude along each
   reciprocal-lattice rod is the explicit sum over its N slabs;
@@ -14,7 +14,7 @@ Nothing here shares code with volva.forward's Hendricks–Teller recursion:
 
 Atoms: M (Mn) at the slab origin, O at +-z_O d with the bottom oxygen at sigma (2/3, 1/3), and the
 interlayer cation (Na, occupancy 0.67) half-way up above M: prismatic interlayers for a ++ step,
-as in volva.forward. X-ray form factors are the IT92 coefficients that gemmi carries; Uiso = 0.01 Å^2.
+as in longstone.forward. X-ray form factors are the IT92 coefficients that gemmi carries; Uiso = 0.01 Å^2.
 
 Sizes: a lognormal population of discs (thickness and diameter independent). The true volume-weighted
 column lengths are computed from the drawn population: along c, sum(A T^2) / sum(A T); in the plane,

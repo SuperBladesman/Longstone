@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from volva import forward as fw
+from longstone import forward as fw
 
 
 def test_unaffected_rods_carry_nothing_between_bragg_points():
@@ -61,7 +61,7 @@ def test_registry_has_the_builtin_model_and_takes_entry_points(monkeypatch):
             return M
 
     import importlib.metadata as md
-    monkeypatch.setattr(md, "entry_points", lambda group=None: [EP()] if group == "volva.forward_models" else [])
+    monkeypatch.setattr(md, "entry_points", lambda group=None: [EP()] if group == "longstone.forward_models" else [])
     reg = fw.registry()
     assert isinstance(reg["builtin"], fw.BuiltinRecursion)
     assert reg["mymodel"].name == "my model"
@@ -100,7 +100,7 @@ def test_gsas2_layers_give_prismatic_interlayers():
 def test_calibration_is_not_inverted_where_it_falls():
     """#62: a curve that stops rising with p is inverted only up to where it rises."""
     import numpy as np
-    from volva.forward import Calibration
+    from longstone.forward import Calibration
     cal = Calibration(kind="ABC", fault="twin", p=np.array([0.01, 0.05, 0.10, 0.20]),
                       b_L=np.array([0.005, 0.025, 0.05, 0.04]))
     assert abs(cal.probability(0.025) - 0.05) < 1e-9
@@ -111,7 +111,7 @@ def test_calibration_is_not_inverted_where_it_falls():
 def test_robust_sd_keeps_unbounded_draws():
     """#62: infinite draws (an unbounded size) widen the spread instead of being dropped."""
     import numpy as np
-    from volva.stacking import _robust_sd
+    from longstone.stacking import _robust_sd
     x = np.concatenate([np.full(70, 20.0), np.full(30, np.inf)])
     assert np.isinf(_robust_sd(x))
     assert abs(_robust_sd(np.linspace(10, 30, 101)) - 6.8) < 0.3

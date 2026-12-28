@@ -16,7 +16,7 @@ The standard must be measured exactly as the samples are: the same tube, slits, 
 
 ## Describing the profile: the Caglioti curve
 
-Völva fits every peak of the standard, then describes how the instrument's total FWHM, *H*, varies with angle with the curve of Caglioti, Paoletti and Ricci (1958):
+Longstone fits every peak of the standard, then describes how the instrument's total FWHM, *H*, varies with angle with the curve of Caglioti, Paoletti and Ricci (1958):
 
 $$
 H^2 = U\tan^2\theta + V\tan\theta + W
@@ -28,7 +28,7 @@ For the bundled synthetic profile, 20 LaB<sub>6</sub> peaks between 21° and 121
 
 <a id="tab-instrument"></a>
 
-![The instrument profile from the bundled LaB6 standard](../../volva/guide/fig/ex_instrument.png)
+![The instrument profile from the bundled LaB6 standard](../../longstone/guide/fig/ex_instrument.png)
 
 *The* Instrument *tab for the bundled example: the total FWHM of the standard's peaks with the Caglioti curve, the Gaussian and Lorentzian widths derived from it, the Lorentzian fraction η, and, after an analysis, the ratio of each sample peak's breadth to the instrument's.*
 
@@ -64,13 +64,13 @@ Take the 311 reflection of the bundled strained CeO<sub>2</sub> example at 56.34
 
 With *K* = 1 and the Kα<sub>1</sub> wavelength, the Scherrer equation turns *β*<sub>s</sub> into a column length of 27.5 nm. The two shortcuts on the total breadths give *β*<sub>s</sub> = 0.4008° (quadrature, 25.0 nm) and 0.3251° (linear, 30.8 nm). The instrument is a small part of this peak's breadth (*β*<sub>obs</sub>/*β*<sub>inst</sub> = 4.84), and still the shortcuts change the size by −9 % and +12 %; for peaks closer to the instrument's width the difference grows. (This peak is also broadened by strain, so its Scherrer size is not the crystallite size; [chapter 7](07-methods.md) deals with that.)
 
-> **In Völva.** Noise in the fit is anti-correlated between *G* and *L*: when one comes out a little too large, the other comes out too small. If the observed *G* falls below the instrument's while *L* is above it, taking each difference separately would keep the excess in *L* and throw away the deficit in *G*, and the sample breadth would be inflated. So a sample component is assigned only if its excess over the instrument is larger than 2 standard uncertainties of the fit and calibration together; otherwise the whole excess breadth goes to the other component, keeping the observed total breadth. When both components are significant they are scaled together so that the reconstructed profile has the observed breadth.
+> **In Longstone.** Noise in the fit is anti-correlated between *G* and *L*: when one comes out a little too large, the other comes out too small. If the observed *G* falls below the instrument's while *L* is above it, taking each difference separately would keep the excess in *L* and throw away the deficit in *G*, and the sample breadth would be inflated. So a sample component is assigned only if its excess over the instrument is larger than 2 standard uncertainties of the fit and calibration together; otherwise the whole excess breadth goes to the other component, keeping the observed total breadth. When both components are significant they are scaled together so that the reconstructed profile has the observed breadth.
 
 <a id="resolution"></a>
 
 ## The resolution limit
 
-As crystallites grow, the sample's breadth shrinks towards zero and the observed peak approaches the instrument's. The difference between two nearly equal breadths is dominated by noise, so there is a largest size an instrument can measure. Völva handles this in two ways.
+As crystallites grow, the sample's breadth shrinks towards zero and the observed peak approaches the instrument's. The difference between two nearly equal breadths is dominated by noise, so there is a largest size an instrument can measure. Longstone handles this in two ways.
 
 - A reflection whose sample breadth is less than 2 standard uncertainties above zero is **resolution-limited**. It gives only a lower bound on the size, from its breadth plus 2 standard uncertainties, and is left out of every mean and fit.
 - A reflection whose observed breadth is less than 1.2 times the instrument's (the *resolution limit* in Settings) is flagged as near the limit, but kept: leaving such peaks out would bias the mean towards small sizes.
@@ -79,10 +79,10 @@ For the bundled instrument at 56.34° 2*θ*, a breadth ratio of 1.2 corresponds 
 
 ## How good is the calibration?
 
-The Caglioti fit has its own uncertainty, which Völva carries into every sample breadth, with a further 3 % of the instrument's *G* and *L* added in quadrature in every case, for the errors the fit cannot see. An error in the instrument profile is shared by every reflection, so it cannot average out over many peaks; [chapter 8](08-uncertainty.md) explains how Völva turns it into a systematic uncertainty on the final size and strain.
+The Caglioti fit has its own uncertainty, which Longstone carries into every sample breadth, with a further 3 % of the instrument's *G* and *L* added in quadrature in every case, for the errors the fit cannot see. An error in the instrument profile is shared by every reflection, so it cannot average out over many peaks; [chapter 8](08-uncertainty.md) explains how Longstone turns it into a systematic uncertainty on the final size and strain.
 
-Völva also refuses to correct a pattern with a profile made for different radiation, or with a different choice about fitting Kα<sub>2</sub>: the widths would not be comparable, and no values are reported.
+Longstone also refuses to correct a pattern with a profile made for different radiation, or with a different choice about fitting Kα<sub>2</sub>: the widths would not be comparable, and no values are reported.
 
-## In Völva
+## In Longstone
 
-On the instrument card, **New from standard…** asks for the standard and an optional note on the optics, then for the standard's pattern, and fits it. Check the *Instrument* tab: the standard's points should lie on the curves, and *η* should not be pinned at 0 or 1. Save the profile with *File ▸ Save instrument profile* and reuse it with **Load…** for every sample measured the same way. Völva reloads the last profile when it starts.
+On the instrument card, **New from standard…** asks for the standard and an optional note on the optics, then for the standard's pattern, and fits it. Check the *Instrument* tab: the standard's points should lie on the curves, and *η* should not be pinned at 0 or 1. Save the profile with *File ▸ Save instrument profile* and reuse it with **Load…** for every sample measured the same way. Longstone reloads the last profile when it starts.

@@ -8,7 +8,7 @@ data (https://doi.org/10.18434/M32269). They are not in this repository. Unpack 
     python validation/srm660c_null.py /path/to/srm_660c_cifs_20201029_081700 [--profile 100a]
 
 One scan calibrates the instrument; every other scan is then analysed as a sample with that
-profile. Völva must not report a crystallite size for any of them: the expected result is a
+profile. Longstone must not report a crystallite size for any of them: the expected result is a
 lower bound only ("beyond the reliable range").
 """
 
@@ -23,9 +23,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from volva.instrument import calibrate_from_standard  # noqa: E402
-from volva.io import load_pattern  # noqa: E402
-from volva.pipeline import AnalysisSettings, resolve_wavelength, run_analysis  # noqa: E402
+from longstone.instrument import calibrate_from_standard  # noqa: E402
+from longstone.io import load_pattern  # noqa: E402
+from longstone.pipeline import AnalysisSettings, resolve_wavelength, run_analysis  # noqa: E402
 
 
 def main(argv=None):

@@ -3,12 +3,12 @@ import json
 
 from conftest import sample
 
-from volva import __version__
-from volva.instrument import InstrumentProfile
-from volva.pipeline import run_analysis
-from volva.citation import CONCEPT_DOI, VERSION_DOIS, citation, doi_for
-from volva.pipeline import AnalysisSettings
-from volva.report import methods_text, write_bundle
+from longstone import __version__
+from longstone.instrument import InstrumentProfile
+from longstone.pipeline import run_analysis
+from longstone.citation import CONCEPT_DOI, VERSION_DOIS, citation, doi_for
+from longstone.pipeline import AnalysisSettings
+from longstone.report import methods_text, write_bundle
 
 
 def test_bundle_and_provenance(tmp_path, profile):
@@ -18,7 +18,7 @@ def test_bundle_and_provenance(tmp_path, profile):
     assert any(n.endswith("_session.json") for n in names)
     assert sum(n.endswith(".png") for n in names) == 7
     js = json.load(open([p for p in paths if p.endswith("_session.json")][0], encoding="utf-8"))
-    assert js["provenance"]["software"] == f"Völva {__version__}"
+    assert js["provenance"]["software"] == f"Longstone {__version__}"
     assert js["provenance"]["instrument_profile"]["FU"] == profile.FU
     assert js["provenance"]["settings"]["seed"] == r.settings.seed
     csvp = [p for p in paths if p.endswith("_summary.csv")][0]
@@ -39,7 +39,7 @@ def test_profile_roundtrip(tmp_path, profile):
 def test_methods_text_follows_the_settings(profile):
     pat = sample(50, seed=11)
     base = methods_text(run_analysis(pat, profile))
-    assert f"Völva {__version__}" in base and "doi:10.5281/zenodo." in base
+    assert f"Longstone {__version__}" in base and "doi:10.5281/zenodo." in base
     assert "Kα1/Kα2 doublet" in base and "K = 1" in base and "LaB6 (NIST SRM 660c)" in base
     assert "2000 draws" in base and "±1σ" in base and "https://doi.org/" in base
     assert "—" not in base                      # no em dashes in text meant for a manuscript
@@ -58,7 +58,7 @@ def test_methods_text_follows_the_settings(profile):
 
 
 def test_methods_text_counts_the_reflections_used(profile):
-    from volva.pipeline import rerun_methods
+    from longstone.pipeline import rerun_methods
     r = run_analysis(sample(50, seed=11), profile)
     n = len(r.peaks)
     assert f"All {n} fitted reflections" in methods_text(r)

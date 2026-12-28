@@ -1,12 +1,12 @@
 """
-Do the uncertainties of Völva's peak fits match the real scatter, and what do they change? (VALIDATION.md section 10)
+Do the uncertainties of Longstone's peak fits match the real scatter, and what do they change? (VALIDATION.md section 10)
 
 Three ways to fit and quote a peak are compared on the same patterns:
 
 * old:      every point has the same weight, and the covariance takes the noise to be the same at every point
             (Völva to 4.3.1);
-* new:      the same fit, with the covariance for the noise the points really have (Völva now);
-* weighted: every point weighted by 1/noise. Not used by Völva; tested as the obvious alternative.
+* new:      the same fit, with the covariance for the noise the points really have (Longstone now);
+* weighted: every point weighted by 1/noise. Not used by Longstone; tested as the obvious alternative.
 
     python validation/peak_uncertainties.py [--draws 60] [--decisions 24] [--srm660c FOLDER] [--srm1979 FOLDER]
 
@@ -34,12 +34,12 @@ sys.path[:0] = [os.path.dirname(HERE), os.path.join(os.path.dirname(HERE), "test
 
 import synth  # noqa: E402
 
-import volva.peaks as P  # noqa: E402
-from volva.background import auto_half_width, local_noise, snip  # noqa: E402
-from volva.constants import WAVELENGTHS  # noqa: E402
-from volva.instrument import calibrate_from_standard  # noqa: E402
-from volva.io import Pattern, load_pattern  # noqa: E402
-from volva.pipeline import AnalysisSettings, run_analysis  # noqa: E402
+import longstone.peaks as P  # noqa: E402
+from longstone.background import auto_half_width, local_noise, snip  # noqa: E402
+from longstone.constants import WAVELENGTHS  # noqa: E402
+from longstone.instrument import calibrate_from_standard  # noqa: E402
+from longstone.io import Pattern, load_pattern  # noqa: E402
+from longstone.pipeline import AnalysisSettings, run_analysis  # noqa: E402
 
 CU = WAVELENGTHS["Cu Ka"]
 WAYS = ("old", "new", "weighted")

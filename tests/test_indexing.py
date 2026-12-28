@@ -4,8 +4,8 @@ import os
 import numpy as np
 import pytest
 
-from volva.cif import CifError, phase_from_cell, phase_from_cif, phase_from_spec
-from volva.indexing import (AMBIGUOUS, COMPOSITE, EXCLUDED, SINGLE, UNINDEXED, hkl_label, index_peaks,
+from longstone.cif import CifError, phase_from_cell, phase_from_cif, phase_from_spec
+from longstone.indexing import (AMBIGUOUS, COMPOSITE, EXCLUDED, SINGLE, UNINDEXED, hkl_label, index_peaks,
                             lines_for)
 
 CU = 0.1540562
@@ -312,14 +312,14 @@ EX = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "
 
 
 def _example():
-    from volva.instrument import InstrumentProfile
-    from volva.io import load_pattern
+    from longstone.instrument import InstrumentProfile
+    from longstone.io import load_pattern
     return (load_pattern(os.path.join(EX, "SYNTHETIC_CeO2_Lvol34nm.xy")),
             InstrumentProfile.load(os.path.join(EX, "SYNTHETIC_LaB6_profile.json")))
 
 
 def test_pipeline_raises_on_an_unreadable_phase(tmp_path):
-    from volva.pipeline import AnalysisSettings, run_analysis
+    from longstone.pipeline import AnalysisSettings, run_analysis
     pat, prof = _example()
     bad = write(tmp_path, "data_x\n_cell_length_a 4\n")
     with pytest.raises(CifError):
@@ -327,8 +327,8 @@ def test_pipeline_raises_on_an_unreadable_phase(tmp_path):
 
 
 def test_exclusions_without_phases_are_recorded():
-    from volva.pipeline import AnalysisSettings, run_analysis
-    from volva.report import methods_text, session_dict
+    from longstone.pipeline import AnalysisSettings, run_analysis
+    from longstone.report import methods_text, session_dict
     pat, prof = _example()
     res = run_analysis(pat, prof, AnalysisSettings(excluded_ranges=[[27, 30]]))
     ex = [p for p in res.peaks if p.status == EXCLUDED]
@@ -359,7 +359,7 @@ def test_slightly_off_cell_is_made_exact_with_a_note(tmp_path):
 
 def test_monoclinic_cell_keeps_its_unique_axis_angle():
     import gemmi
-    from volva.cif import symmetrise_cell
+    from longstone.cif import symmetrise_cell
     out, dl, da = symmetrise_cell((5, 6, 7, 90, 90, 104.5), gemmi.SpaceGroup("P 1 1 21/b"))
     assert out[5] == 104.5 and dl == 0 and da == 0
     _, _, da = symmetrise_cell((5, 6, 7, 90, 104.5, 90), gemmi.SpaceGroup("P 1 1 21/b"))
