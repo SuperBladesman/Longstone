@@ -8,6 +8,7 @@ Old code still works: `import volva` gives Longstone's own modules with a `Depre
 
 ### Changed
 - The package is `longstone`; the commands are `longstone` (the application) and `longstone-cli`, and `python -m longstone` does the same as `longstone-cli`. `volva`, `volva-cli` and `python -m volva` run them with a notice.
+- The repository is https://github.com/SuperBladesman/Longstone (#102); GitHub redirects the old address.
 - The conda environment in `environment.yml` is `longstone`, and `launch_volva.bat` is `launch_longstone.bat`. `conda rename -n volva longstone` renames an existing environment.
 - The Windows build is `Longstone.exe`, and its installer is separate from Völva's, so it goes beside an installed Völva and does not replace it.
 - `longstone-cli` writes to `longstone_results` unless told otherwise (it was `volva_results`).
