@@ -1,7 +1,7 @@
 """Choices made by hand in the reflections table survive a new analysis of the same pattern (#75)."""
 from conftest import sample
 
-from volva.pipeline import AnalysisSettings, run_analysis
+from longstone.pipeline import AnalysisSettings, run_analysis
 
 
 def _first(profile, **kw):
@@ -51,7 +51,7 @@ def _fake(peaks, choices):
 
 
 def test_choices_are_matched_one_to_one_closest_first():
-    from volva.pipeline import _apply_choices
+    from longstone.pipeline import _apply_choices
     # 30.00 is closest to 30.03; 30.10 must then take the free peak at 30.20, not be dropped
     res = _fake([(30.03, 0.25), (30.20, 0.25)], [{"two_theta": 30.00, "use": False}, {"two_theta": 30.10, "use": False}])
     _apply_choices(res)
@@ -64,7 +64,7 @@ def test_choices_are_matched_one_to_one_closest_first():
 
 
 def test_choices_from_a_hand_edited_file_are_read_sensibly():
-    from volva.pipeline import _apply_choices
+    from longstone.pipeline import _apply_choices
     res = _fake([(30.0, 0.25), (40.0, 0.25)], [{"two_theta": None, "use": False}, {"two_theta": "x"},
                                                 {"two_theta": "40.0", "use": "false"}])
     _apply_choices(res)
@@ -74,7 +74,7 @@ def test_choices_from_a_hand_edited_file_are_read_sensibly():
 def test_a_cif_with_its_cell_corrected_keeps_its_atoms(tmp_path):
     import os
     import pytest
-    from volva.cif import CifError, phase_from_spec
+    from longstone.cif import CifError, phase_from_spec
     src = open(os.path.join(os.path.dirname(os.path.dirname(__file__)), "validation", "srm1979_ZnO_15nm.cif")).read()
     bad = tmp_path / "ZnO_gamma90.cif"
     bad.write_text(src.replace("_cell_angle_gamma                 120", "_cell_angle_gamma                 90"))

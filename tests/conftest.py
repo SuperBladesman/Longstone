@@ -11,9 +11,9 @@ sys.path.insert(0, HERE)
 warnings.filterwarnings("ignore")
 
 import synth  # noqa: E402
-from volva.constants import WAVELENGTHS  # noqa: E402
-from volva.instrument import calibrate_from_standard  # noqa: E402
-from volva.io import Pattern  # noqa: E402
+from longstone.constants import WAVELENGTHS  # noqa: E402
+from longstone.instrument import calibrate_from_standard  # noqa: E402
+from longstone.io import Pattern  # noqa: E402
 
 CU = WAVELENGTHS["Cu Ka"]
 TT = np.arange(10, 125, 0.02)

@@ -34,7 +34,7 @@ $$
 \Delta(2\theta) = -2\,\frac{\Delta d}{d}\,\tan\theta
 $$
 
-So a spread of relative spacings, a *microstrain*, broadens a line in proportion to tan *θ*. [Chapter 6](06-strain.md) defines the strain that Völva reports.
+So a spread of relative spacings, a *microstrain*, broadens a line in proportion to tan *θ*. [Chapter 6](06-strain.md) defines the strain that Longstone reports.
 
 ## The instrument
 
@@ -58,7 +58,7 @@ $$
 
 In these units the size broadening is the same for every reflection, *β*\* = *K*/*L*, while the strain broadening grows in proportion to *d*\* (right-hand panel). That difference is the basis of every method that separates the two, from Williamson and Hall's plot onwards.
 
-![Size and strain broadening against angle](../../volva/guide/fig/size_strain_angle.png)
+![Size and strain broadening against angle](../../longstone/guide/fig/size_strain_angle.png)
 
 *Breadths for 30 nm crystallites with no strain, and for strain of 0.2 % in very large crystallites, for Cu Kα<sub>1</sub>. In 2θ (left) both grow with angle; in reciprocal units (right) size gives a constant breadth and strain one that rises in proportion to* d\*.
 
@@ -70,8 +70,8 @@ Three practical points come straight out of the physics.
 
 - **You need several reflections, spread over a wide range of angle.** One peak cannot separate size from strain, because one point cannot show how breadth varies with *d*\*. The wider the range of *d*\*, the better the separation.
 - **High-angle peaks matter most for strain,** and they are the weakest and the most overlapped. A slow scan to high angle is worth the time.
-- **Size and strain need not be the same in every direction.** Plate-like crystallites are thinner along one axis; strain may be larger along soft directions; faults broaden some reflections and not others. Breadths that scatter widely between reflections at similar *d*\* are telling you this, and [chapter 10](10-stacking-faults.md) shows how Völva treats one important case.
+- **Size and strain need not be the same in every direction.** Plate-like crystallites are thinner along one axis; strain may be larger along soft directions; faults broaden some reflections and not others. Breadths that scatter widely between reflections at similar *d*\* are telling you this, and [chapter 10](10-stacking-faults.md) shows how Longstone treats one important case.
 
-## In Völva
+## In Longstone
 
-Every method in Völva works with the breadth of the sample's own profile, after the instrument's has been removed, in radians of 2*θ* or in reciprocal units, at the Kα<sub>1</sub> wavelength. The next three chapters describe how that breadth is measured.
+Every method in Longstone works with the breadth of the sample's own profile, after the instrument's has been removed, in radians of 2*θ* or in reciprocal units, at the Kα<sub>1</sub> wavelength. The next three chapters describe how that breadth is measured.

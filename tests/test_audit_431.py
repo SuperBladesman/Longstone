@@ -10,11 +10,11 @@ import pytest
 
 import synth
 from conftest import sample
-from volva import constants as C
-from volva.instrument import calibrate_from_standard
-from volva.io import LoadError, Pattern, load_pattern
-from volva.pipeline import AnalysisSettings, rerun_methods, run_analysis
-from volva.report import methods_text, provenance, text_report
+from longstone import constants as C
+from longstone.instrument import calibrate_from_standard
+from longstone.io import LoadError, Pattern, load_pattern
+from longstone.pipeline import AnalysisSettings, rerun_methods, run_analysis
+from longstone.report import methods_text, provenance, text_report
 
 ROOT = Path(__file__).resolve().parents[1]
 P3 = {"cell": [2.89, 2.89, 16.8, 90, 90, 120], "space_group": "R 3 m", "name": "P3"}
@@ -126,7 +126,7 @@ def test_intended_k_alpha_1_does_not_mean_monochromatic(tmp_path):
 # ------------------------------------------------------------------ calibration and provenance
 def test_the_calibration_curve_is_fitted_to_the_peaks_it_says_it_used(profile, monkeypatch):
     """The last round of outlier rejection used to leave the curve fitted with the peak it had just rejected."""
-    import volva.instrument as inst
+    import longstone.instrument as inst
     t, y, _ = synth.pattern(synth.LAB6(), None, 0, seed=101, tt=np.arange(10, 125, 0.02))
     real, rng, seen = inst.fit_all, np.random.default_rng(1), 0
     for _ in range(40):
@@ -161,7 +161,7 @@ def cli(tmp_path):
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONPATH=str(ROOT), MPLBACKEND="Agg")
 
     def run(*a):
-        q = subprocess.run([sys.executable, "-m", "volva", *a], cwd=tmp_path, env=env, capture_output=True, timeout=300)
+        q = subprocess.run([sys.executable, "-m", "longstone", *a], cwd=tmp_path, env=env, capture_output=True, timeout=300)
         return q.returncode, (q.stdout + q.stderr).decode("utf-8", "replace")
     return run
 
@@ -246,11 +246,11 @@ def test_json_that_is_not_a_profile_is_refused(tmp_path, cli, text):
     (tmp_path / "p.json").write_text(text)
     _write(tmp_path / "s.xy", sample(30, seed=3))
     rc, out = cli("analyse", "s.xy", "--profile", "p.json")
-    assert rc == 2 and "Traceback" not in out and "not a Völva instrument profile" in out
+    assert rc == 2 and "Traceback" not in out and "not a Longstone instrument profile" in out
 
 
 def test_every_output_says_the_family_fit_is_not_to_be_quoted(faulted, profile, tmp_path):
-    from volva.report import session_dict, write_families_csv
+    from longstone.report import session_dict, write_families_csv
     r = _stack(faulted, profile, doublet=False)
     assert "FOR DIAGNOSIS ONLY" in text_report(r) and session_dict(r)["verdict_level"] == "critical"
     assert not any("the verdict is the six methods'" in f.text for f in r.interpretation.findings)

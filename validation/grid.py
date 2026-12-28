@@ -1,6 +1,6 @@
 """
 The 4.2 validation grid (#65): explicit-stack patterns over fault model, probability and crystallite
-size, analysed by Völva, with bias, spread, 2-sigma coverage and verdict rates.
+size, analysed by Longstone, with bias, spread, 2-sigma coverage and verdict rates.
 
     python validation/grid.py generate [--jobs 2] [--draws 3]
     python validation/grid.py analyse  [--jobs 2]
@@ -48,7 +48,7 @@ OUT = os.path.join(HERE, "grid")
 
 
 def _gen():
-    spec = importlib.util.spec_from_file_location("volva_validation_generate", os.path.join(HERE, "generate.py"))
+    spec = importlib.util.spec_from_file_location("longstone_validation_generate", os.path.join(HERE, "generate.py"))
     g = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(g)
     return g
@@ -92,7 +92,7 @@ def generate(jobs, draws):
 
 
 def rebuild(draws=3):
-    from volva.instrument import InstrumentProfile
+    from longstone.instrument import InstrumentProfile
     g = _gen()
     prof = InstrumentProfile.load(os.path.join(ROOT, "examples", "SYNTHETIC_LaB6_profile.json"))
     pat = os.path.join(OUT, "patterns")
@@ -114,9 +114,9 @@ def rebuild(draws=3):
 def _analyse(item):
     fn, t, control = item
     warnings.simplefilter("ignore")
-    from volva.instrument import InstrumentProfile
-    from volva.io import load_pattern
-    from volva.pipeline import AnalysisSettings, run_analysis
+    from longstone.instrument import InstrumentProfile
+    from longstone.io import load_pattern
+    from longstone.pipeline import AnalysisSettings, run_analysis
     prof = InstrumentProfile.load(os.path.join(ROOT, "examples", "SYNTHETIC_LaB6_profile.json"))
     kind = t["kind"]
     if control:      # the wrong model: a two-layer pattern indexed with an ABC cell
@@ -205,7 +205,7 @@ def summary():
               f"({', '.join(f'{k} {v}' for k, v in unf.verdict.value_counts().items())})."]
     # The ABC detection limit set from these results (FAULT_DETECTION_DB_ABC). It changes only verdicts:
     # a resolved fault term with d B_rod below the limit, and control lines that did not agree, is 'no faulting'.
-    from volva import constants as C
+    from longstone import constants as C
     abc = right[right.kind == "ABC"].copy()
     abc["dB"] = abc.B_rod * abc.c / 30.0            # d = c / 3, c in Å, d in nm
     unf_abc = abc[abc.p == 0]

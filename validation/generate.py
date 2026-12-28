@@ -3,9 +3,9 @@ Generate the 4.2 validation patterns with GSAS-II's DIFFaX routines (Treacy, New
 
 Each case is a P3-like stack of MO2 slabs (M = Mn, O at +-0.18 d, Na0.67 half-way between slabs;
 an illustrative model, not a refined structure), a = 2.89 Å, d = 5.6 Å, with N slabs per crystal,
-a lateral width W, and twin or isolated-inversion faults with probability p (volva.forward's fault
+a lateral width W, and twin or isolated-inversion faults with probability p (longstone.forward's fault
 models). DIFFaX gives the sample's own pattern; this script then
-  1. convolves it with Völva's instrument model, the pseudo-Voigt whose Gaussian and Lorentzian
+  1. convolves it with Longstone's instrument model, the pseudo-Voigt whose Gaussian and Lorentzian
      FWHMs the shipped profile (examples/SYNTHETIC_LaB6_profile.json) gives at each angle,
   2. adds Cu Kα2 at half the Kα1 intensity,
   3. scales the strongest point to PEAK counts over a background, resamples to the step of the
@@ -16,7 +16,7 @@ DIFFaX output (validation/sample/*.npz). The .xy files are not committed (the re
 *.xy); `rebuild()`, which validation/run.py calls when they are missing, remakes them exactly from
 the .npz files, so the analysis can be rerun without GSAS-II.
 
-Needs GSAS-II with its DIFFaX binary, and Völva, in the same Python:
+Needs GSAS-II with its DIFFaX binary, and Longstone, in the same Python:
     python validation/generate.py [--full] [--draws N]
 """
 from __future__ import annotations
@@ -33,12 +33,12 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from volva.forward import GSASIIDiffax  # noqa: E402
+from longstone.forward import GSASIIDiffax  # noqa: E402
 sys.path.insert(0, HERE)
-from volva.instrument import InstrumentProfile  # noqa: E402
-from volva.profiles import compose  # noqa: E402
+from longstone.instrument import InstrumentProfile  # noqa: E402
+from longstone.profiles import compose  # noqa: E402
 
-LAM1, LAM2, RATIO = 1.5405929, 1.5444274, 0.5      # Å, Cu Kα (Völva's WAVELENGTHS)
+LAM1, LAM2, RATIO = 1.5405929, 1.5444274, 0.5      # Å, Cu Kα (Longstone's WAVELENGTHS)
 A, D = 2.89, 5.6                                    # Å
 FINE = np.arange(8.0, 102.0, 0.005)
 STEP = 0.0217

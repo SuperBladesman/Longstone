@@ -1,8 +1,8 @@
-# Völva environment. Versions pinned to those used for the 4.1.0 test run
+# Longstone environment. Versions pinned to those used for the 4.1.0 test run
 # (the test suite also passes with numpy 1.26 / scipy 1.11 / lmfit 1.2).
 #   conda env create -f environment.yml
-#   conda activate volva
-name: volva
+#   conda activate longstone
+name: longstone
 channels:
   - conda-forge
 dependencies:

@@ -1,10 +1,10 @@
 """
-Run Völva on the 4.2 validation patterns and summarise recovery against the true values.
+Run Longstone on the 4.2 validation patterns and summarise recovery against the true values.
 
     python validation/run.py [--patterns validation/patterns] [--out validation/results.csv]
 
 Every pattern is analysed with the P3 cell it was made with (a = 2.89 Å, c = 16.8 Å, R-3m) and the
-instrument profile it was convolved with, with Völva's default settings. Writes one row per
+instrument profile it was convolved with, with Longstone's default settings. Writes one row per
 pattern and prints the recovery and verdict tables used in VALIDATION.md.
 """
 from __future__ import annotations
@@ -21,9 +21,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 warnings.filterwarnings("ignore")
 
-from volva.instrument import InstrumentProfile  # noqa: E402
-from volva.io import load_pattern  # noqa: E402
-from volva.pipeline import AnalysisSettings, run_analysis  # noqa: E402
+from longstone.instrument import InstrumentProfile  # noqa: E402
+from longstone.io import load_pattern  # noqa: E402
+from longstone.pipeline import AnalysisSettings, run_analysis  # noqa: E402
 
 
 def analyse(path, prof, cell, sg="R -3 m", mc=300, breadth="total"):
@@ -81,7 +81,7 @@ def main(argv=None):
     if not all(os.path.exists(os.path.join(a.patterns, fn)) for fn in truth):
         # *.xy files are not committed (the repository ignores them); remake them from the DIFFaX output
         import importlib.util
-        spec = importlib.util.spec_from_file_location("volva_validation_generate", os.path.join(HERE, "generate.py"))
+        spec = importlib.util.spec_from_file_location("longstone_validation_generate", os.path.join(HERE, "generate.py"))
         gen = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(gen)
         gen.rebuild(a.patterns)

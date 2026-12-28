@@ -7,9 +7,9 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from PySide6.QtWidgets import QApplication, QMessageBox
 from PySide6.QtCore import Qt
-from volva.gui.app import MainWindow, PlotTab
-from volva.io import load_pattern
-from volva.pipeline import run_analysis
+from longstone.gui.app import MainWindow, PlotTab
+from longstone.io import load_pattern
+from longstone.pipeline import run_analysis
 
 out = sys.argv[1] if len(sys.argv) > 1 else None
 ex = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "examples")
@@ -92,10 +92,10 @@ import tempfile
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import synth
-from volva.gui.panels import PhasesDialog, soft
+from longstone.gui.panels import PhasesDialog, soft
 
 w.apply_theme("light"); app.processEvents()
-from volva.gui.theme import THEMES
+from longstone.gui.theme import THEMES
 assert w.theme == "light" and THEMES["light"]["page"] in app.styleSheet() and THEMES["dark"]["band"] not in app.styleSheet()
 if out:
     w.grab().save(os.path.join(out, "theme_light.png"))
@@ -130,7 +130,7 @@ if out:
     d.grab().save(os.path.join(out, "phases_dialog_refused.png"))
 d.cell[5].setValue(120); d._add_cell()
 assert len(d.phases) == 1 and d.phases[0].get("cif") == bad_cif and d.phases[0]["cell"][5] == 120, d.phases
-from volva.cif import phase_from_spec
+from longstone.cif import phase_from_spec
 assert phase_from_spec(d.phases[0]).small is not None, "the corrected CIF lost its atoms"
 if out:
     d.grab().save(os.path.join(out, "phases_dialog_added.png"))
@@ -184,7 +184,7 @@ if out:
     w.tabs.setCurrentWidget(w.refl_tab); app.processEvents()
     w.grab().save(os.path.join(out, "stacking_Reflections.png"))
 # the guide: every tab has a section, F1 opens it beside the results (#77)
-from volva.gui.app import TAB_HELP
+from longstone.gui.app import TAB_HELP
 w.show_guide("contents")
 assert w.dock_guide.isVisible() and w.guide.available(), "the guide did not open"
 missing = [t for t in TAB_HELP.values() if t not in w.guide.anchors]

@@ -14,7 +14,7 @@ EX = ROOT / "examples"
 def test_calibrate_and_analyse(tmp_path, encoding):
     """cp1252 is what Windows gives a pipe or a file; →, ≈ and η must not crash it."""
     env = dict(os.environ, PYTHONIOENCODING=encoding, PYTHONPATH=str(ROOT), MPLBACKEND="Agg")
-    run = lambda *a: subprocess.run([sys.executable, "-m", "volva", *a], cwd=tmp_path, env=env,
+    run = lambda *a: subprocess.run([sys.executable, "-m", "longstone", *a], cwd=tmp_path, env=env,
                                     capture_output=True, timeout=300)
     cal = run("calibrate", str(EX / "SYNTHETIC_LaB6_standard.xy"), "-o", "profile.json")
     assert cal.returncode == 0, cal.stderr.decode("utf-8", "replace")
@@ -27,7 +27,7 @@ def test_calibrate_and_analyse(tmp_path, encoding):
 def test_analyse_with_a_cell_and_an_excluded_range(tmp_path):
     """--cell/--space-group index the peaks; the methods text lists the reflections used by hkl."""
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONPATH=str(ROOT), MPLBACKEND="Agg")
-    run = lambda *a: subprocess.run([sys.executable, "-m", "volva", *a], cwd=tmp_path, env=env,  # noqa: E731
+    run = lambda *a: subprocess.run([sys.executable, "-m", "longstone", *a], cwd=tmp_path, env=env,  # noqa: E731
                                     capture_output=True, timeout=300)
     ana = run("analyse", str(EX / "SYNTHETIC_CeO2_Lvol34nm.xy"), "--profile", str(EX / "SYNTHETIC_LaB6_profile.json"),
               "--cell", "5.411 5.411 5.411 90 90 90", "--space-group", "Fm-3m", "--phase-name", "CeO2",
@@ -43,7 +43,7 @@ def test_analyse_with_a_cell_and_an_excluded_range(tmp_path):
 def test_phase_order_follows_the_command_line(tmp_path):
     """--cell given before --cif makes the cell's phase the one analysed; --space-group needs --cell."""
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONPATH=str(ROOT), MPLBACKEND="Agg")
-    run = lambda *a: subprocess.run([sys.executable, "-m", "volva", *a], cwd=tmp_path, env=env,  # noqa: E731
+    run = lambda *a: subprocess.run([sys.executable, "-m", "longstone", *a], cwd=tmp_path, env=env,  # noqa: E731
                                     capture_output=True, timeout=300)
     (tmp_path / "nio.cif").write_text(
         "data_NiO\n_cell_length_a 4.177\n_cell_length_b 4.177\n_cell_length_c 4.177\n_cell_angle_alpha 90\n"
@@ -60,10 +60,10 @@ def test_phase_order_follows_the_command_line(tmp_path):
     assert missing.returncode == 2 and b"Phase not read" in missing.stderr
 
 
-def test_usage_names_volva_cli(capsys):
-    """#26: the command-line help names the installed command, volva-cli (volva starts the app)."""
+def test_usage_names_longstone_cli(capsys):
+    """#26: the command-line help names the installed command, longstone-cli (longstone starts the app)."""
     import pytest as _pytest
-    from volva import cli
+    from longstone import cli
     with _pytest.raises(SystemExit):
         cli.main(["--help"])
-    assert capsys.readouterr().out.startswith("usage: volva-cli")
+    assert capsys.readouterr().out.startswith("usage: longstone-cli")

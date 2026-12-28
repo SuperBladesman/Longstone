@@ -1,10 +1,10 @@
 """
-Build the Völva guide (#77).
+Build the Longstone guide (#77).
 
     docs/guide/src/*.md + docs/guide/values.json
         -> docs/guide/*.md                     for GitHub, which renders the LaTeX maths itself
-        -> volva/guide/*.html, eq/*.png        for the Help pane in the app, with the maths pre-rendered
-        -> volva/guide/anchors.json            which page holds each context-help anchor
+        -> longstone/guide/*.html, eq/*.png        for the Help pane in the app, with the maths pre-rendered
+        -> longstone/guide/anchors.json            which page holds each context-help anchor
 
     python tools/build_guide.py             render from the sources and the stored values
     python tools/build_guide.py --values    first recompute values.json and the figures from the bundled examples
@@ -33,7 +33,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "docs", "guide", "src")
 MD_OUT = os.path.join(ROOT, "docs", "guide")
-APP_OUT = os.path.join(ROOT, "volva", "guide")
+APP_OUT = os.path.join(ROOT, "longstone", "guide")
 VALUES = os.path.join(ROOT, "docs", "guide", "values.json")
 REPO_URL = "https://github.com/SuperBladesman/Volva/blob/main"
 EQ_DPI = 200            # equations are drawn at twice the size shown, for sharp text on high-density screens
@@ -318,7 +318,7 @@ def render(md_out=MD_OUT, app_out=APP_OUT, values_path=VALUES):
                 raise ValueError(f"anchor {a!r} is used twice ({anchors[a]} and {stem})")
             anchors[a] = stem + ".html"
         # GitHub copy: figures point into the package folder, where the app finds them too
-        gh = src.replace("](fig/", "](../../volva/guide/fig/")
+        gh = src.replace("](fig/", "](../../longstone/guide/fig/")
         # inline maths in GitHub's $`...`$ form, so that its underscores are never read as emphasis
         gh = _INLINE.sub(lambda m: "$`" + m.group(1) + "`$", _protect_code(gh))
         gh = _restore_code(gh)

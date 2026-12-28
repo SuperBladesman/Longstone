@@ -18,7 +18,7 @@ $$
 
 A count of 10 000 is uncertain by 100, or 1 %; a count of 100 by 10, or 10 %. The noise is largest, in absolute terms, at the top of a strong peak, and largest relative to the signal in the weak tails, which is where the breadth is decided.
 
-Many instruments write counts per second, or scale the data, so the numbers in the file are not raw counts. Völva estimates a gain *g* from the scatter between neighbouring points, then takes the noise at each point as
+Many instruments write counts per second, or scale the data, so the numbers in the file are not raw counts. Longstone estimates a gain *g* from the scatter between neighbouring points, then takes the noise at each point as
 
 $$
 \sigma_i = \sqrt{g\,N_i}
@@ -30,7 +30,7 @@ where *N*<sub>i</sub> is a smoothed estimate of the intensity there. For raw cou
 
 ## Background
 
-Air scatter, fluorescence, amorphous material and the sample holder all add a slowly varying background. Völva removes it with SNIP, the *statistics-sensitive non-linear iterative peak-clipping* algorithm (Ryan *et al.*, 1988). SNIP repeatedly replaces each point by the smaller of itself and the mean of its two neighbours at a distance *p*, for *p* = 1, 2, … up to a half-width *m*:
+Air scatter, fluorescence, amorphous material and the sample holder all add a slowly varying background. Longstone removes it with SNIP, the *statistics-sensitive non-linear iterative peak-clipping* algorithm (Ryan *et al.*, 1988). SNIP repeatedly replaces each point by the smaller of itself and the mean of its two neighbours at a distance *p*, for *p* = 1, 2, … up to a half-width *m*:
 
 $$
 v_p(i) = \min\left(v_{p-1}(i),\ \frac{v_{p-1}(i-p) + v_{p-1}(i+p)}{2}\right)
@@ -38,13 +38,13 @@ $$
 
 Peaks narrower than the window are clipped away and the slowly varying background is left. The clipping is done on transformed data, $`v = \ln(\ln(\sqrt{y+1}+1)+1)`$, which compresses strong peaks so that their flanks are not eaten into, and the result is transformed back.
 
-The window matters. Too narrow, and SNIP cuts into the tails of broad peaks, which then look narrower than they are: sizes come out too large. Too wide, and it cannot follow a curved background. Völva measures the widths of the strongest peaks first and sets the half-width to 2.5 times the 75th percentile of their FWHMs, kept between 0.8° and 6°. It warns if the half-width is less than 1.5 times the FWHM of the widest fitted peak. Each fit also has its own straight-line local background, which absorbs what SNIP leaves.
+The window matters. Too narrow, and SNIP cuts into the tails of broad peaks, which then look narrower than they are: sizes come out too large. Too wide, and it cannot follow a curved background. Longstone measures the widths of the strongest peaks first and sets the half-width to 2.5 times the 75th percentile of their FWHMs, kept between 0.8° and 6°. It warns if the half-width is less than 1.5 times the FWHM of the widest fitted peak. Each fit also has its own straight-line local background, which absorbs what SNIP leaves.
 
 <a id="detection"></a>
 
 ## Finding the peaks
 
-Völva smooths the background-subtracted data lightly and looks for maxima. A candidate is kept only if its net area, above a straight baseline drawn two FWHMs either side, is at least 5 times the counting noise of that area. A test on area rather than height rejects the many small wiggles that noise makes, and using the local noise stops a high background at low angle from producing false peaks. A weaker maximum where a peak's Kα<sub>2</sub> line should be is recognised as Kα<sub>2</sub>, not as a reflection.
+Longstone smooths the background-subtracted data lightly and looks for maxima. A candidate is kept only if its net area, above a straight baseline drawn two FWHMs either side, is at least 5 times the counting noise of that area. A test on area rather than height rejects the many small wiggles that noise makes, and using the local noise stops a high background at low angle from producing false peaks. A weaker maximum where a peak's Kα<sub>2</sub> line should be is recognised as Kα<sub>2</sub>, not as a reflection.
 
 <a id="fitting"></a>
 
@@ -58,7 +58,7 @@ $$
 \chi^2_\nu = \frac{1}{N - p}\sum_i \left(\frac{y_{\mathrm{obs},i} - y_{\mathrm{calc},i}}{\sigma_i}\right)^2
 $$
 
-for *N* points and *p* fitted parameters. A fit whose residuals are pure counting noise has $`\chi^2_\nu \approx 1`$; a value well above 1 means the model misses something real. *R*<sup>2</sup> is low for a weak peak even when the fit is perfect, because there is little variation to explain, so Völva accepts a fit if *R*<sup>2</sup> ≥ 0.9 or its residuals are within counting noise ($`\chi^2_\nu \le`$ 1.5).
+for *N* points and *p* fitted parameters. A fit whose residuals are pure counting noise has $`\chi^2_\nu \approx 1`$; a value well above 1 means the model misses something real. *R*<sup>2</sup> is low for a weak peak even when the fit is perfect, because there is little variation to explain, so Longstone accepts a fit if *R*<sup>2</sup> ≥ 0.9 or its residuals are within counting noise ($`\chi^2_\nu \le`$ 1.5).
 
 A fitted peak must also pass three further tests before its breadth is used:
 
@@ -84,7 +84,7 @@ Exported pattern figures use the conventional difference curve, obs − calc in 
 <a id="tab-peak"></a>
 <a id="tab-gallery"></a>
 
-## In Völva
+## In Longstone
 
 The *Peak* tab shows one reflection at a time: the data, the group's fit, the Kα<sub>1</sub> and Kα<sub>2</sub> components, the residuals and the numbers for that peak. Step through the peaks with ◀ ▶ or Alt+← and Alt+→. The *Gallery* tab shows every fit at once, which is the quickest way to spot a bad one. Untick a doubtful peak in the *Reflections* tab and the results update; your choice is kept when you press **Analyse** again.
 

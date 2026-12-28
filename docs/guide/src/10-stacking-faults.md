@@ -28,7 +28,7 @@ So the 00l reflections (*F* = 1, but *h* − *k* = 0) are unaffected, the hk0 re
 
 ## Reflection families
 
-Völva sorts the first phase's single reflections into families. For the bundled layered example, with Cu Kα:
+Longstone sorts the first phase's single reflections into families. For the bundled layered example, with Cu Kα:
 
 | Family | Members in the example | Faults? | Used for |
 |---|---|---|---|
@@ -84,9 +84,9 @@ which holds whatever kind of fault is present. It is not the mean distance betwe
 - **ABC stacking, isolated inversions** (one layer is inverted, the stack continues): $p_\mathrm{inv} = 4d\,B_\mathrm{rod}/3$.
 - **Two-layer stacking:** *persistent* (growth) faults broaden the *l*-even lines three times as much as the *l*-odd lines, while *isolated* (deformation) faults broaden both alike. The two slopes, $b_\mathrm{even}$ and $b_\mathrm{odd}$, give both probabilities: $p_\mathrm{pers} = 2d\,(b_\mathrm{even} - b_\mathrm{odd})$ and $p_\mathrm{iso} = (4/3)\,d\,b_\mathrm{even} - p_\mathrm{pers}$.
 
-Warren writes these probabilities as *α* and *β*; Völva's report gives them in words to avoid confusion with the breadth *β*. For a given breadth, first-order theory overestimates the probability as it grows, so above {{c.FAULT_FIRST_ORDER_MAX}} Völva uses a calibration curve from its own forward model, a Hendricks–Teller recursion (Hendricks and Teller, 1942; Treacy, Newsam and Deem, 1991), blending the two between half that value and that value. Above {{c.FAULT_MAX}} no probability is quoted in the headline: the integral-breadth approach is out of its depth, and the stacking needs refining.
+Warren writes these probabilities as *α* and *β*; Longstone's report gives them in words to avoid confusion with the breadth *β*. For a given breadth, first-order theory overestimates the probability as it grows, so above {{c.FAULT_FIRST_ORDER_MAX}} Longstone uses a calibration curve from its own forward model, a Hendricks–Teller recursion (Hendricks and Teller, 1942; Treacy, Newsam and Deem, 1991), blending the two between half that value and that value. Above {{c.FAULT_MAX}} no probability is quoted in the headline: the integral-breadth approach is out of its depth, and the stacking needs refining.
 
-For the bundled P3 example, made with *L*<sub>c</sub> = 20 nm, *L*<sub>ab</sub> = 40 nm and *B*<sub>rod</sub> = 0.02 nm<sup>−1</sup>, Völva finds *L*<sub>c</sub> = {{p3.Lc}} nm, *L*<sub>ab</sub> = {{p3.Lab}} nm, *B*<sub>rod</sub> = {{p3.Brod}} nm<sup>−1</sup> and Λ<sub>c</sub> = {{p3.Lambda}} nm. With *d* = {{p3.d}} nm, that is a twin probability of {{p3.p.twin}} or an isolated-inversion probability of {{p3.p.inversion}}.
+For the bundled P3 example, made with *L*<sub>c</sub> = 20 nm, *L*<sub>ab</sub> = 40 nm and *B*<sub>rod</sub> = 0.02 nm<sup>−1</sup>, Longstone finds *L*<sub>c</sub> = {{p3.Lc}} nm, *L*<sub>ab</sub> = {{p3.Lab}} nm, *B*<sub>rod</sub> = {{p3.Brod}} nm<sup>−1</sup> and Λ<sub>c</sub> = {{p3.Lambda}} nm. With *d* = {{p3.d}} nm, that is a twin probability of {{p3.p.twin}} or an isolated-inversion probability of {{p3.p.inversion}}.
 
 > **Derivation.** The two-layer results follow from Warren's first-order rod breadths: in units of 1/*d*, a persistent fault with probability *p* gives 1.5*p*/2 on *l*-even rods and 0.5*p*/2 on *l*-odd rods, and an isolated fault gives 1.5*p*/2 on both. So $d\,b_\mathrm{even} = 0.75\,p_\mathrm{pers} + 0.75\,p_\mathrm{iso}$ and $d\,b_\mathrm{odd} = 0.25\,p_\mathrm{pers} + 0.75\,p_\mathrm{iso}$. Subtracting gives $p_\mathrm{pers} = 2d\,(b_\mathrm{even} - b_\mathrm{odd})$, and the first equation then gives $p_\mathrm{iso}$. For ABC stacking the coefficients are 1 for twins and 1.5 for inversions, so $B_\mathrm{rod} = p_\mathrm{twin}/2d$ or $1.5\,p_\mathrm{inv}/2d$.
 
@@ -94,7 +94,7 @@ For the bundled P3 example, made with *L*<sub>c</sub> = 20 nm, *L*<sub>ab</sub> 
 
 ## How far to trust it
 
-Other things also broaden reflections differently: unequal layer spacings, anisotropic strain, and overlap at high angle. Völva only calls a sample *Faulted* when the evidence separates faulting from these.
+Other things also broaden reflections differently: unequal layer spacings, anisotropic strain, and overlap at high angle. Longstone only calls a sample *Faulted* when the evidence separates faulting from these.
 
 - **Projection test.** The affected lines follow *F*: the χ² of their residuals from the fit has *p* ≥ {{c.PROJECTION_TEST_P}}.
 - **Unaffected test.** The 00l and hk0 lines follow the size model by the same test.
@@ -107,7 +107,7 @@ Other things also broaden reflections differently: unequal layer spacings, aniso
 
 ### A caution about the in-plane size
 
-An in-plane strain broadens lines of one in-plane spacing almost exactly as the in-plane size does, so only lines at a second in-plane spacing (300 beside 110, for example) tell them apart. In a laboratory Cu Kα scan of a P3-type oxide, the in-plane size often rests on 110 alone. Völva then says so: the fault values hold only if those lines are broadened by size alone, which the data cannot establish. That caution appears in the headline of the bundled example.
+An in-plane strain broadens lines of one in-plane spacing almost exactly as the in-plane size does, so only lines at a second in-plane spacing (300 beside 110, for example) tell them apart. In a laboratory Cu Kα scan of a P3-type oxide, the in-plane size often rests on 110 alone. Longstone then says so: the fault values hold only if those lines are broadened by size alone, which the data cannot establish. That caution appears in the headline of the bundled example.
 
 ## The verdicts
 
@@ -124,6 +124,6 @@ ABC stacking has one more rule. A spread of crystallite shapes gives unfaulted p
 
 With a stacking model, no overall Scherrer or mean size is quoted, because those assume one size for every reflection.
 
-## In Völva
+## In Longstone
 
 Turn the analysis on in *Edit phases and stacking…*: *From the space group* takes ABC stacking for *R*3̄*m* and *R*3*m* and two-layer stacking for *P*6<sub>3</sub>/*mmc* and *P*6<sub>3</sub>*mc*; the other two choices set it by hand. The *Faults* tab shows the fault plot and the breadths against *φ*; the *Results* tab adds the families table and a checklist of the tests that decided the verdict. The [README's section on the fault analysis](../../README.md#the-fault-analysis) gives every rule and threshold.

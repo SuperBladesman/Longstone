@@ -42,7 +42,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install ".[test]"
-          python -c "import volva, numpy, scipy, lmfit, PySide6, gemmi; print('volva', volva.__version__, '| numpy', numpy.__version__, '| scipy', scipy.__version__, '| lmfit', lmfit.__version__, '| PySide6', PySide6.__version__, '| gemmi', gemmi.__version__)"
+          python -c "import longstone, numpy, scipy, lmfit, PySide6, gemmi; print('longstone', longstone.__version__, '| numpy', numpy.__version__, '| scipy', scipy.__version__, '| lmfit', lmfit.__version__, '| PySide6', PySide6.__version__, '| gemmi', gemmi.__version__)"
       - name: Test suite
         run: python -m pytest -q
       - name: Desktop application, offscreen
@@ -50,9 +50,16 @@ jobs:
       - name: Command line, end to end
         shell: bash
         run: |
-          volva-cli calibrate examples/SYNTHETIC_LaB6_standard.xy -o profile.json
-          volva-cli analyse examples/SYNTHETIC_CeO2_Lvol34nm.xy --profile profile.json -o results
+          longstone-cli calibrate examples/SYNTHETIC_LaB6_standard.xy -o profile.json
+          longstone-cli analyse examples/SYNTHETIC_CeO2_Lvol34nm.xy --profile profile.json -o results
           test -s results/SYNTHETIC_CeO2_Lvol34nm_report.txt
+      - name: The old name, from the installed package
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          python -W default -c "import volva" 2>&1 | grep -q "now called Longstone"
+          python -W ignore::DeprecationWarning -c "import volva, volva.peaks, longstone.peaks; assert volva.peaks is longstone.peaks"
+          volva-cli --version 2>&1 | grep -q "use longstone-cli"
 
   pinned:
     name: pinned environment (requirements.txt) / windows
@@ -62,7 +69,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - name: Install the versions in requirements.txt, then Völva without dependencies
+      - name: Install the versions in requirements.txt, then Longstone without dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pytest

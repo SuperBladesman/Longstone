@@ -6,7 +6,7 @@ standard's total peak width from the observed one in quadrature,
 
     FWHM_s = sqrt(FWHM_obs^2 - FWHM_inst^2).
 
-That is exact only when both profiles are Gaussian. Völva removes the
+That is exact only when both profiles are Gaussian. Longstone removes the
 instrument component by component instead: Gaussian widths in quadrature and
 Lorentzian widths linearly. That is exact for Voigt profiles, because the
 convolution of two Voigt functions is a Voigt function whose Gaussian widths
@@ -20,10 +20,10 @@ A. Exact algebra. For each instrument profile and size, the observed width is
    Component-wise removal recovers the sample width exactly by construction;
    the quadrature result is the bias of the shortcut itself.
 B. Through the fit. Synthetic CeO2 patterns (Cu Kα doublet, Poisson noise)
-   are made with the same instrument profile and analysed by Völva. For every
-   fitted line, the sample width from Völva's component-wise correction and the
+   are made with the same instrument profile and analysed by Longstone. For every
+   fitted line, the sample width from Longstone's component-wise correction and the
    sample width from quadrature subtraction of the fitted total widths are
-   compared with the true one. The synthetic patterns use Völva's own Voigt
+   compared with the true one. The synthetic patterns use Longstone's own Voigt
    model, so this part shows the fitting does not change the conclusion of A;
    it does not test the model itself.
 C. Measured data. NIST's SRM 1979 certification patterns (APS 11-BM), with the
@@ -36,11 +36,11 @@ whatever constant (Scherrer K) is then used to convert a width to a size.
 
 Instrument profiles:
 
-* "NIST 660c lab": Völva's calibration of NIST's SRM 660c LaB6 scan 100a
+* "NIST 660c lab": Longstone's calibration of NIST's SRM 660c LaB6 scan 100a
   (NIST divergent-beam diffractometer, Cu Kα, post-specimen graphite
   analyser; data release mds2-2269, https://doi.org/10.18434/M32269).
 * "Shipped synthetic": examples/SYNTHETIC_LaB6_profile.json, the profile that
-  comes with Völva's examples.
+  comes with Longstone's examples.
 
 The NIST data are not in this repository. Unpack the two zips from mds2-2269
 and run
@@ -68,10 +68,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 
-from volva.instrument import InstrumentProfile, calibrate_from_standard  # noqa: E402
-from volva.io import Pattern, load_pattern  # noqa: E402
-from volva.pipeline import AnalysisSettings, resolve_wavelength, run_analysis  # noqa: E402
-from volva.profiles import voigt_fwhm  # noqa: E402
+from longstone.instrument import InstrumentProfile, calibrate_from_standard  # noqa: E402
+from longstone.io import Pattern, load_pattern  # noqa: E402
+from longstone.pipeline import AnalysisSettings, resolve_wavelength, run_analysis  # noqa: E402
+from longstone.profiles import voigt_fwhm  # noqa: E402
 
 LAM1, LAM2, R21 = 0.1540562, 0.1544390, 0.5   # Cu Kα1, Kα2 (nm) and their intensity ratio
 A_CEO2 = 0.54113                              # nm

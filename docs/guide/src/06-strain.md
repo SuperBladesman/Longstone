@@ -6,11 +6,11 @@
 
 A uniform strain, the same in every crystallite, shifts each peak without broadening it. That is *macrostrain*, and residual-stress measurements are built on it. *Microstrain* is different: the spacing varies from place to place, within crystallites and between them, so each reflection is spread over a range of angles. Dislocations, vacancies and interstitials, composition gradients in a solid solution, and the stresses between grains that expand or contract unevenly all cause it. In battery electrodes it can grow with cycling as the lattice swells and shrinks.
 
-Völva measures microstrain from breadth; it does not measure macrostrain.
+Longstone measures microstrain from breadth; it does not measure macrostrain.
 
 ## Apparent strain
 
-From [chapter 1](01-peak-width.md), a spread of relative spacings Δ*d*/*d* broadens a line by $2(\Delta d/d)\tan\theta$ in 2*θ*. If the relative spacings spread over ±*e*, the line spreads over 2 × 2*e* tan *θ*, which is where the factor of 4 comes from. Völva defines the **apparent strain** *e* by the integral breadth that strain gives, in the form most Williamson–Hall analyses use:
+From [chapter 1](01-peak-width.md), a spread of relative spacings Δ*d*/*d* broadens a line by $2(\Delta d/d)\tan\theta$ in 2*θ*. If the relative spacings spread over ±*e*, the line spreads over 2 × 2*e* tan *θ*, which is where the factor of 4 comes from. Longstone defines the **apparent strain** *e* by the integral breadth that strain gives, in the form most Williamson–Hall analyses use:
 
 $$
 \beta_\mathrm{strain} = 4e\tan\theta
@@ -22,7 +22,7 @@ $$
 \beta^*_\mathrm{strain} = 2e\,d^*
 $$
 
-Every method in Völva uses this one definition, and reports *e* as a percentage.
+Every method in Longstone uses this one definition, and reports *e* as a percentage.
 
 <a id="rms-strain"></a>
 
@@ -38,7 +38,7 @@ Before you compare your strain with a published one, check which convention the 
 
 > **Derivation.** Suppose each column has a uniform strain *ε*, and *ε* varies between columns as a Gaussian with standard deviation $\varepsilon_\mathrm{rms}$. A column with strain *ε* diffracts at $\Delta(2\theta) = -2\varepsilon\tan\theta$, so the line profile is a Gaussian in 2*θ* with standard deviation $2\varepsilon_\mathrm{rms}\tan\theta$. A Gaussian's integral breadth is $\sqrt{2\pi}$ times its standard deviation ([chapter 2](02-peak-shapes.md)), so $\beta = 2\sqrt{2\pi}\,\varepsilon_\mathrm{rms}\tan\theta$. Setting this equal to $4e\tan\theta$ gives $e = (\sqrt{2\pi}/2)\,\varepsilon_\mathrm{rms} = \sqrt{\pi/2}\,\varepsilon_\mathrm{rms}$.
 
-## What Völva assumes about strain
+## What Longstone assumes about strain
 
 - **Strain is isotropic:** the same in every direction, so one *e* describes every reflection. Real strain is often anisotropic, because crystals are stiffer in some directions than others; Stephens (1999) gives a widely used model of it. Breadths that scatter between reflections at similar angle are a sign of it.
 - **In the Voigt-based methods, strain is Gaussian.** The single-line and Voigt Williamson–Hall methods take the Gaussian part of each sample profile as strain ([chapter 2](02-peak-shapes.md) explains why this is an assumption).
@@ -46,8 +46,8 @@ Before you compare your strain with a published one, check which convention the 
 
 ## Why the instrument matters even more for strain
 
-An error in the instrument's Gaussian width grows with tan *θ*, exactly as strain broadening does. An instrument profile that is a little too narrow at high angle leaves extra breadth there, and that extra breadth looks just like strain. This is why Völva re-runs every method with the instrument profile tilted, as well as shifted, by its uncertainty ([chapter 8](08-uncertainty.md)), and why a strain smaller than that systematic is reported as an upper limit.
+An error in the instrument's Gaussian width grows with tan *θ*, exactly as strain broadening does. An instrument profile that is a little too narrow at high angle leaves extra breadth there, and that extra breadth looks just like strain. This is why Longstone re-runs every method with the instrument profile tilted, as well as shifted, by its uncertainty ([chapter 8](08-uncertainty.md)), and why a strain smaller than that systematic is reported as an upper limit.
 
-## In Völva
+## In Longstone
 
 The strain is in the headline whenever it is resolved, and every method's strain, or its upper limit, is in the method table on the *Results* tab. The *Size by reflection* tab plots the single-line strains of each reflection against 2*θ*: if strain is isotropic they scatter about one value.

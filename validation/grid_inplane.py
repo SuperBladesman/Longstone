@@ -95,7 +95,7 @@ def _realised(case) -> float:
 
 
 def rebuild(draws=3):
-    from volva.instrument import InstrumentProfile
+    from longstone.instrument import InstrumentProfile
     g = grid._gen()
     prof = InstrumentProfile.load(os.path.join(ROOT, "examples", "SYNTHETIC_LaB6_profile.json"))
     pat = os.path.join(OUT, "patterns")

@@ -69,9 +69,9 @@ def write_xy(path, tt, y, header=None):
 
 
 def layered_lines(cell, sg, tt_max=100.0, tt_min=10.0):
-    """(2theta, multiplicity, hexagonal hkl) for every allowed line of a layered cell, from Völva's indexing."""
-    from volva.cif import phase_from_cell
-    from volva.indexing import lines_for
+    """(2theta, multiplicity, hexagonal hkl) for every allowed line of a layered cell, from Longstone's indexing."""
+    from longstone.cif import phase_from_cell
+    from longstone.indexing import lines_for
     ph = phase_from_cell(cell, sg, "L")
     return [(L.two_theta, L.multiplicity, L.hkls[0]) for L in lines_for(ph, LAM1, tt_min, tt_max)]
 

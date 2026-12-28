@@ -6,7 +6,7 @@
 
 ## The Scherrer equation
 
-Paul Scherrer showed in 1918 that the breadth of a diffraction line measures the size of the crystals that make it. In the form Völva uses,
+Paul Scherrer showed in 1918 that the breadth of a diffraction line measures the size of the crystals that make it. In the form Longstone uses,
 
 $$
 L = \frac{K\lambda}{\beta\cos\theta}
@@ -28,7 +28,7 @@ $$
 
 where $`\langle L\rangle_\mathrm{vol} = \sum t^2 / \sum t`$ is the **volume-weighted mean column length**: the mean of *t*, with each column counted in proportion to its own volume. This is Stokes and Wilson's (1942) result, and it holds for crystallites of any shape and any size distribution, provided the breadth is the integral breadth and *K* = 1.
 
-So, with integral breadths and *K* = 1, the Scherrer equation gives a quantity with an exact meaning and no assumption about shape. It is the quantity Völva reports by default, *L*<sub>vol</sub>, and the quantity NIST certified for its crystallite-size standard, SRM 1979 (Cline *et al.*, 2020).
+So, with integral breadths and *K* = 1, the Scherrer equation gives a quantity with an exact meaning and no assumption about shape. It is the quantity Longstone reports by default, *L*<sub>vol</sub>, and the quantity NIST certified for its crystallite-size standard, SRM 1979 (Cline *et al.*, 2020).
 
 Two things follow from the definition.
 
@@ -41,10 +41,10 @@ Two things follow from the definition.
 
 *K* is the stuff of long arguments, because its value depends on three choices: which breadth you measure, which size you want, and the crystallite shape you assume. With the integral breadth and the volume-weighted column length, *K* is exactly 1. If you want something else, *K* changes:
 
-- For spheres of diameter *D*, $`\langle L\rangle_\mathrm{vol} = 3D/4`$ (Langford and Wilson, 1978), so the diameter is $`D = (4/3)\langle L\rangle_\mathrm{vol}`$, which is the integral-breadth Scherrer equation with *K* = 4/3. Völva offers this as *Sphere diameter*.
+- For spheres of diameter *D*, $`\langle L\rangle_\mathrm{vol} = 3D/4`$ (Langford and Wilson, 1978), so the diameter is $`D = (4/3)\langle L\rangle_\mathrm{vol}`$, which is the integral-breadth Scherrer equation with *K* = 4/3. Longstone offers this as *Sphere diameter*.
 - The familiar values 0.89, 0.9 and 0.94 belong to the FWHM, not the integral breadth, and to particular shapes. Mixing the conventions moves the size with no warning: *K* = 0.9 against 1 is 10 %, and an integral breadth is 1.06 to 1.57 times the FWHM of the same peak, depending on its shape.
 
-The safe habit is to report which breadth and which *K* you used, and what the number means. Völva's Methods text does this for you.
+The safe habit is to report which breadth and which *K* you used, and what the number means. Longstone's Methods text does this for you.
 
 > **Derivation.** Langford and Wilson's sphere result follows from the column picture. A sphere of diameter *D* cut into columns along any direction has columns of length $`t = D\cos\alpha`$ at a fraction $`2\sin\alpha\cos\alpha\,\mathrm{d}\alpha`$ of the projected area, for α from 0 to π/2. Then $`\sum t^2/\sum t`$ becomes $`D\int\cos^3\alpha\sin\alpha\,\mathrm{d}\alpha \,/\int\cos^2\alpha\sin\alpha\,\mathrm{d}\alpha = D\,(1/4)/(1/3) = 3D/4`$.
 
@@ -54,14 +54,14 @@ The Scherrer equation applied to each reflection on its own gives a size per ref
 
 <a id="tab-sizes"></a>
 
-![Sizes and strains by reflection for the strained CeO2 example](../../volva/guide/fig/ex_sizes.png)
+![Sizes and strains by reflection for the strained CeO2 example](../../longstone/guide/fig/ex_sizes.png)
 
 *The* Size by reflection *tab for the bundled strained CeO<sub>2</sub> example. The Scherrer sizes fall from 31.9 nm at 28.5° to 22.9 nm at 117.3°: the signature of strain. The single-line sizes, which take only the Lorentzian part of each breadth, stay level.*
 
 ## How well does it work?
 
-On NIST's own certification data for SRM 1979 (ZnO, measured at the APS 11-BM beamline), Völva's per-reflection volume-weighted column lengths agree with the certified values within their uncertainty for 21 of 22 reflections of the 15 nm powder and 22 of 22 of the 60 nm powder. That check uses the nominal 11-BM instrument profile, because the profile for NIST's own run is not published. The synchrotron's instrument breadth is small beside these crystallites' breadths, so the check tests the column-length analysis more than the instrument correction; VALIDATION.md shows what changing the instrument profile does. [VALIDATION.md](../../VALIDATION.md) gives the details, and the protocol to repeat the check on your own instrument.
+On NIST's own certification data for SRM 1979 (ZnO, measured at the APS 11-BM beamline), Longstone's per-reflection volume-weighted column lengths agree with the certified values within their uncertainty for 21 of 22 reflections of the 15 nm powder and 22 of 22 of the 60 nm powder. That check uses the nominal 11-BM instrument profile, because the profile for NIST's own run is not published. The synchrotron's instrument breadth is small beside these crystallites' breadths, so the check tests the column-length analysis more than the instrument correction; VALIDATION.md shows what changing the instrument profile does. [VALIDATION.md](../../VALIDATION.md) gives the details, and the protocol to repeat the check on your own instrument.
 
-## In Völva
+## In Longstone
 
 The *Size reported as* setting, in step 4, chooses *L*<sub>vol</sub> (*K* = 1), the sphere diameter (*K* = 4/3) or a custom *K*. Changing it rescales every size at once without refitting. Hover over the *Size by reflection* tab for what it assumes.

@@ -16,10 +16,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
-from volva.instrument import InstrumentProfile  # noqa: E402
-from volva.io import load_pattern  # noqa: E402
-from volva.pipeline import AnalysisSettings, run_analysis  # noqa: E402
-from volva.report import methods_text, session_dict, text_report, write_peaks_csv, write_summary_csv  # noqa: E402
+from longstone.instrument import InstrumentProfile  # noqa: E402
+from longstone.io import load_pattern  # noqa: E402
+from longstone.pipeline import AnalysisSettings, run_analysis  # noqa: E402
+from longstone.report import methods_text, session_dict, text_report, write_peaks_csv, write_summary_csv  # noqa: E402
 import re  # noqa: E402
 import tempfile  # noqa: E402
 
@@ -29,7 +29,7 @@ SAMPLES = ["SYNTHETIC_CeO2_Lvol34nm.xy", "SYNTHETIC_CeO2_Lvol34nm_strain0.106pc.
 VOLATILE = ("provenance", "log")
 
 
-_VERSION = re.compile(r"Völva \d+\.\d+\.\d+(?: \([^)]*\))?")
+_VERSION = re.compile(r"(?:Longstone|Völva) \d+\.\d+\.\d+(?: \([^)]*\))?")
 
 
 def _csv_body(writer, res):

@@ -3,8 +3,8 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "volva"
-version = "4.3.2"
+name = "longstone"
+version = "1.0.0"
 description = "XRD crystallite size and microstrain analysis with Voigt-based instrumental correction"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -21,6 +21,7 @@ keywords = [
     "stacking faults",
     "layered oxides",
     "indexing",
+    "Völva",
 ]
 dependencies = [
     "numpy>=1.22",
@@ -36,17 +37,19 @@ test = ["pytest>=7", "markdown>=3.4"]
 build = ["pyinstaller>=6"]
 
 [project.scripts]
-volva-cli = "volva.cli:main"
+longstone-cli = "longstone.cli:main"
+volva-cli = "volva._commands:cli"  # deprecated alias, until 2.0
 
 [project.gui-scripts]
-volva = "volva.gui.app:main"
+longstone = "longstone.gui.app:main"
+volva = "volva._commands:app"  # deprecated alias, until 2.0
 
 [tool.setuptools]
-packages = ["volva", "volva.gui"]
+packages = ["longstone", "longstone.gui", "volva"]  # volva: the old name, until 2.0
 
 [tool.setuptools.package-data]
-"volva" = ["cylinder_table.npy", "guide/*.html", "guide/anchors.json", "guide/eq/*.png", "guide/fig/*.png"]
-"volva.gui" = ["volva.ico"]
+"longstone" = ["cylinder_table.npy", "guide/*.html", "guide/anchors.json", "guide/eq/*.png", "guide/fig/*.png"]
+"longstone.gui" = ["longstone.ico"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

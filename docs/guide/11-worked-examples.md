@@ -4,7 +4,7 @@
 
 <a id="examples"></a>
 
-These examples use the synthetic patterns in Völva's `examples` folder. They were made with known sizes and strains, so you can check every answer against the truth. They are for learning and for checking an installation, never reference data. The numbers below were computed by Völva itself when this guide was built, so if your copy gives different numbers, something has changed: tell us.
+These examples use the synthetic patterns in Longstone's `examples` folder. They were made with known sizes and strains, so you can check every answer against the truth. They are for learning and for checking an installation, never reference data. The numbers below were computed by Longstone itself when this guide was built, so if your copy gives different numbers, something has changed: tell us.
 
 <a id="example-instrument"></a>
 
@@ -12,7 +12,7 @@ These examples use the synthetic patterns in Völva's `examples` folder. They we
 
 1. On the instrument card, press **New from standard…**, choose *LaB6 (NIST SRM 660c)* and, optionally, note the optics.
 2. Press **Choose the standard's pattern…** and open `SYNTHETIC_LaB6_standard.xy`.
-3. Open the *Instrument* tab. Völva has fitted 20 peaks between 21° and 121° 2*θ*. The Caglioti curve is *H*<sup>2</sup> = *U* tan<sup>2</sup>*θ* + *V* tan *θ* + *W*, with *U* = 4.366 × 10<sup>−3</sup>, *V* = −1.288 × 10<sup>−3</sup> and *W* = 3.921 × 10<sup>−3</sup> square degrees, and *η* = 0.49.
+3. Open the *Instrument* tab. Longstone has fitted 20 peaks between 21° and 121° 2*θ*. The Caglioti curve is *H*<sup>2</sup> = *U* tan<sup>2</sup>*θ* + *V* tan *θ* + *W*, with *U* = 4.366 × 10<sup>−3</sup>, *V* = −1.288 × 10<sup>−3</sup> and *W* = 3.921 × 10<sup>−3</sup> square degrees, and *η* = 0.49.
 4. Check that the standard's points lie on the curves and that the position check passed (it is in the log). Then save the profile with *File ▸ Save instrument profile*.
 
 The same profile is supplied ready-made as `SYNTHETIC_LaB6_profile.json`; load it with **Load…** for the next three examples.
@@ -34,7 +34,7 @@ Three things show that the broadening is all size:
 
 The pattern was made with *L*<sub>vol</sub> ≈ 34 nm, and the sizes from all six methods lie in the narrow range the headline gives.
 
-![Williamson–Hall plot of the size-only CeO2 example](../../volva/guide/fig/ex_size_only_wh.png)
+![Williamson–Hall plot of the size-only CeO2 example](../../longstone/guide/fig/ex_size_only_wh.png)
 
 *A flat Williamson–Hall plot: breadth does not grow with angle, so there is no strain.*
 
@@ -46,7 +46,7 @@ The pattern was made with *L*<sub>vol</sub> ≈ 34 nm, and the sizes from all si
 
 This time the verdict is "Size and strain resolved", and the headline reads: *L_vol = 33.1 ± 1.3 nm, strain e = 0.110 ± 0.003 % (Voigt Williamson-Hall, 13 reflections). Halder-Wagner: 34.0 nm, 0.123 %. Across methods: 26.1–39.0 nm. Instrument-calibration systematic: ± 0.3 nm, ± 0.00033 % strain.*
 
-![The strained CeO2 pattern with its fit and residuals](../../volva/guide/fig/ex_pattern.png)
+![The strained CeO2 pattern with its fit and residuals](../../longstone/guide/fig/ex_pattern.png)
 
 *The* Pattern *tab: data, background, the fitted profile, the peaks used, and the residuals in units of the counting noise.*
 
@@ -60,7 +60,7 @@ So the Scherrer sizes are lower bounds, and the headline moves to Voigt Williams
 
 Now look at one peak. Open the *Peak* tab and step to the 311 reflection at 56.34°.
 
-![The 311 reflection of the strained example](../../volva/guide/fig/ex_peak.png)
+![The 311 reflection of the strained example](../../longstone/guide/fig/ex_peak.png)
 
 *One reflection with its Kα<sub>1</sub> and Kα<sub>2</sub> components and residuals in σ. The numbers in the box are those of the table in [chapter 4](04-instrument.md).*
 
@@ -70,7 +70,7 @@ Now look at one peak. Open the *Peak* tab and step to the 311 reflection at 56.3
 
 ## 4. A faulted layered oxide
 
-`SYNTHETIC_P3_faulted.xy` is a synthetic layered oxide with ABC stacking (*a* = 2.89 Å, *c* = 16.8 Å), described here in *R*3̄*m*, the O3 setting; real P3-type oxides are *R*3*m*, and Völva treats both as ABC stacking. It was made with *L*<sub>c</sub> = 20 nm, *L*<sub>ab</sub> = 40 nm and ABC stacking faults giving a rod breadth *B*<sub>rod</sub> = 0.02 nm<sup>−1</sup>.
+`SYNTHETIC_P3_faulted.xy` is a synthetic layered oxide with ABC stacking (*a* = 2.89 Å, *c* = 16.8 Å), described here in *R*3̄*m*, the O3 setting; real P3-type oxides are *R*3*m*, and Longstone treats both as ABC stacking. It was made with *L*<sub>c</sub> = 20 nm, *L*<sub>ab</sub> = 40 nm and ABC stacking faults giving a rod breadth *B*<sub>rod</sub> = 0.02 nm<sup>−1</sup>.
 
 1. Load the profile and open `SYNTHETIC_P3_faulted.xy`.
 2. Open *Edit phases and stacking…*, choose *Or enter a cell and space group*, and enter *a* = *b* = 2.89, *c* = 16.8, *α* = *β* = 90, *γ* = 120 and the space group `R -3 m`. Press **Add phase**.
@@ -78,7 +78,7 @@ Now look at one peak. Open the *Peak* tab and step to the 311 reflection at 56.3
 
 The verdict is "Faulted", and the headline reads: *ABC stacking faults in P3: L_vol along c 20.2 ± 0.6 nm, in-plane 40.6 ± 1.6 nm (fitted to 3 00l, 1 hk0 and 13 affected lines); stacking coherence length Λ_c = 50.2 ± 6.2 nm; fault probability 0.0223 ± 0.0026 if twins or 0.0149 ± 0.0017 if isolated inversions. These hold if 110 is broadened by size alone, which these data cannot establish (see the cautions).*
 
-![The layered example's pattern](../../volva/guide/fig/ex_p3_pattern.png)
+![The layered example's pattern](../../longstone/guide/fig/ex_p3_pattern.png)
 
 *The* Pattern *tab for the layered example.*
 
@@ -86,7 +86,7 @@ The *Faults* tab shows why. The affected lines lie on a line through the origin 
 
 Compare the results with what the pattern was made from:
 
-| | Made with | Völva |
+| | Made with | Longstone |
 |---|---|---|
 | *L*<sub>c</sub> / nm | 20 | 20.2 ± 0.6 |
 | *L*<sub>ab</sub> / nm | 40 | 40.6 ± 1.6 |
@@ -101,7 +101,7 @@ The headline's caution is the one described in [chapter 10](10-stacking-faults.m
 The same analyses run without the window, for example:
 
 ```
-volva-cli analyse examples/SYNTHETIC_CeO2_Lvol34nm_strain0.106pc.xy --profile examples/SYNTHETIC_LaB6_profile.json -o results
+longstone-cli analyse examples/SYNTHETIC_CeO2_Lvol34nm_strain0.106pc.xy --profile examples/SYNTHETIC_LaB6_profile.json -o results
 ```
 
-`volva-cli analyse --help` lists the options, including phases and stacking.
+`longstone-cli analyse --help` lists the options, including phases and stacking.

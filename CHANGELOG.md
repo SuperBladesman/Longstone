@@ -1,9 +1,22 @@
 # Changelog
 
-## Unreleased
+## 1.0.0: unreleased
+
+**Völva is now Longstone** (#100). This is the program that was Völva 4.3.2, under a new name; no calculation has changed, so results are the same. Version numbers start again at 1.0.0.
+
+Old code still works: `import volva` gives Longstone's own modules with a `DeprecationWarning`, and the old commands still run. Both will be removed in 2.0. If Völva was installed with pip, run `pip uninstall volva` before installing Longstone.
 
 ### Changed
-- The Zenodo DOI of 4.3.2 is recorded in `volva/citation.py`, `CITATION.cff` and the README (#94).
+- The package is `longstone`; the commands are `longstone` (the application) and `longstone-cli`, and `python -m longstone` does the same as `longstone-cli`. `volva`, `volva-cli` and `python -m volva` run them with a notice.
+- The conda environment in `environment.yml` is `longstone`, and `launch_volva.bat` is `launch_longstone.bat`. `conda rename -n volva longstone` renames an existing environment.
+- The Windows build is `Longstone.exe`, and its installer is separate from Völva's, so it goes beside an installed Völva and does not replace it.
+- `longstone-cli` writes to `longstone_results` unless told otherwise (it was `volva_results`).
+- An instrument profile records the program that made it, as `made_with` (it was `volva_version`), in the profile file and in the session file. A script that reads `volva_version` from either file needs the new name; `profile.volva_version` still works in Python. Profiles saved by Völva still open, and keep their version. The application copies Völva's settings the first time it runs.
+- Forward models can be registered under `longstone.forward_models`; `volva.forward_models` still works until 2.0.
+- The Methods text and the citation name Longstone, and still give Völva for 4.3.2 and earlier.
+- The README's check of the installation gives the headline as it has been since 4.3.2, 34.0 ± 0.3 nm (it said 33.9 ± 0.2 nm).
+- The README says what each part of a version number means, and why the program is called Longstone.
+- The Zenodo DOI of 4.3.2 is recorded in `longstone/citation.py`, `CITATION.cff` and the README (#94).
 - The app icon is redrawn in claret, white and sky blue, the colours the author's tools now share, with the smallest sizes drawn separately so that they stay legible (#98).
 
 ## 4.3.2: 22nd December 2026

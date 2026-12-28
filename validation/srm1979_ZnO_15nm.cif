@@ -2,7 +2,7 @@
 # Atom sites and Uiso: the cell_SRM1979 block of NIST data release mds2-2269
 # (https://doi.org/10.18434/M32269). Cell: the certified lattice parameters of the
 # "15 nm" material, Table 3 of Cline et al. (2020), J. Res. NIST 125, 125020.
-# The NIST block gives gamma = 90 degrees and no b, alpha or beta; Völva refuses
+# The NIST block gives gamma = 90 degrees and no b, alpha or beta; Longstone refuses
 # that cell for P6_3mc, so the full hexagonal cell is written here.
 data_ZnO_SRM1979_15nm
 _cell_length_a                    3.249766

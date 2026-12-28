@@ -1,6 +1,6 @@
 ---
 name: Installation or start-up problem
-about: Völva will not install, start or open a file
+about: Longstone will not install, start or open a file
 ---
 
 **How you installed it.** pip, the conda environment, or the Windows installer; and the command you ran.
@@ -9,4 +9,4 @@ about: Völva will not install, start or open a file
 
 **What happened.** The full error message, or a screenshot. For the Windows app, `windows/diagnose_qt.py` prints what Qt finds.
 
-**The file**, if Völva would not open one: its format and the program that wrote it.
+**The file**, if Longstone would not open one: its format and the program that wrote it.

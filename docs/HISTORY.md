@@ -1,5 +1,7 @@
 # How this history was rebuilt
 
+*Written when the program was called Völva. It was renamed Longstone after 4.3.2: `volva/` in this document is now `longstone/`, and the commits before the rename keep the old name.*
+
 Völva was not under version control before this repository. Each version was kept as a dated copy on the author's own storage, and the history here was rebuilt from those copies before the first push: one commit for every surviving version, in the order the versions were made, each dated by the last save of its files.
 
 The commits after 4.1.2 prepare the first public release (the licence, the README, the threshold marks, continuous integration, the citation files and this document). They were made before the first push. Two of them change files in `volva/`: one fixes a crash of the command line on Windows when its output goes to a file or a pipe (`volva/cli.py`, with `tests/test_cli.py`), and one adds the sourced and unsourced marks to the comments in `volva/constants.py` without changing any value. `pyproject.toml` now requires Python 3.11. CHANGELOG.md lists them all under 4.1.3.

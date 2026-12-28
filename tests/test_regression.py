@@ -3,9 +3,9 @@ import numpy as np
 import pytest
 from conftest import CU, TT, lvol_true, sample
 
-from volva.pipeline import AnalysisSettings, run_analysis
-from volva.io import Pattern
-from volva.instrument import calibrate_from_standard
+from longstone.pipeline import AnalysisSettings, run_analysis
+from longstone.io import Pattern
+from longstone.instrument import calibrate_from_standard
 import synth
 
 
@@ -51,7 +51,7 @@ def test_step_size_invariance_broad_peaks():
     comparison is therefore made reflection by reflection, and accuracy is checked on the
     isolated reflections.
     """
-    from volva.instrument import calibrate_from_standard
+    from longstone.instrument import calibrate_from_standard
     per_step = []
     for step in (0.01, 0.02, 0.03):
         tt = np.arange(10, 125, step)
@@ -117,7 +117,7 @@ def test_calibration_quality(profile):
 
 def test_wrong_wavelength_flagged_by_position_check():
     t, y, _ = synth.pattern(synth.LAB6(), None, 0, tt=TT, seed=31)
-    from volva.instrument import calibrate_from_standard
+    from longstone.instrument import calibrate_from_standard
     prof, *_ = calibrate_from_standard(Pattern(t, y, path="s.xy"), dict(ka1=0.1788965, ka2=0.1792850, ratio=0.5))
     assert prof is None or prof.position_check.get("ok") is False
 
@@ -149,8 +149,8 @@ def test_near_limit_size_not_biased_low(profile):
 
 
 def test_constrained_correction_preserves_total_breadth():
-    from volva.correction import constrained_correction
-    from volva.profiles import voigt_integral_breadth as vb
+    from longstone.correction import constrained_correction
+    from longstone.profiles import voigt_integral_breadth as vb
     Gi, Li = 0.05, 0.03
     Go, Lo = np.array([0.04, 0.052]), np.array([0.05, 0.034])     # G deficit / both slightly above
     Gs, Ls = constrained_correction(Go, Lo, Gi, Li)
@@ -160,7 +160,7 @@ def test_constrained_correction_preserves_total_breadth():
 
 def test_single_peak_and_odd_settings_do_not_crash(profile):
     r = run_analysis(sample(50, seed=13), profile, AnalysisSettings(resolution_ratio=1.0))
-    from volva.pipeline import rerun_methods
+    from longstone.pipeline import rerun_methods
     use = [i == 3 for i in range(len(r.peaks))]
     rerun_methods(r, use=use)
     assert "nan" not in r.interpretation.headline
@@ -184,7 +184,7 @@ def test_asymmetric_standard_calibrates_smoothly():
 
 
 def test_eta_trend_not_extrapolated_and_bound_peaks_downweighted():
-    from volva.instrument import InstrumentProfile
+    from longstone.instrument import InstrumentProfile
     p = InstrumentProfile(profile_model="total", FU=0.0044, FV=-0.0013, FW=0.0039, eta_coef=[0.49, 0.003],
                           two_theta_range=(20.0, 100.0))
     assert p.eta_at(140.0) == pytest.approx(p.eta_at(100.0))
@@ -193,7 +193,7 @@ def test_eta_trend_not_extrapolated_and_bound_peaks_downweighted():
 
 
 def test_split_pvoigt_keeps_area_and_fwhm():
-    from volva.peaks import split_pvoigt
+    from longstone.peaks import split_pvoigt
     x = np.linspace(-3, 3, 60001)
     for sk in (0.0, 0.4, -0.3):
         y = split_pvoigt(x, amplitude=2.0, center=0.0, sigma=0.1, fraction=0.6, skew=sk)

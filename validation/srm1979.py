@@ -1,5 +1,5 @@
 """
-Völva against NIST SRM 1979 (ZnO line-profile standard for crystallite size).
+Longstone against NIST SRM 1979 (ZnO line-profile standard for crystallite size).
 
 The certification data are public: NIST data release mds2-2269,
 https://doi.org/10.18434/M32269 (file srm_1979_cifs_20201110a.zip, nine pdCIF
@@ -14,18 +14,18 @@ What is compared (validation/srm1979_certified.json):
   Fourier transforms of the individual 11-BM profiles (Cline et al., 2020,
   J. Res. NIST 125, 125020, Tables 4 and 5). These are apparent values per
   reflection: they include every kind of sample broadening (size, faults,
-  strain). Völva's per-line equivalents need no model:
+  strain). Longstone's per-line equivalents need no model:
       <L>vol  = lambda / (beta cos theta)      beta  = integral breadth of the sample profile
       <L>area = lambda / (2 beta_L cos theta)  beta_L = its Lorentzian (Cauchy) part
   (Fourier coefficients of a Voigt: A(L) = exp(-2 beta_C L - pi beta_G^2 L^2), so the
   initial slope gives <L>area = 1/(2 beta_C) and the integral gives <L>vol = 1/beta.)
 * Information values (not certified): the Warren deformation (alpha) and growth
-  (beta) fault probabilities from NIST's TOPAS fits (Table 2), against Völva's
+  (beta) fault probabilities from NIST's TOPAS fits (Table 2), against Longstone's
   two-layer fault analysis.
 
 Phase: validation/srm1979_ZnO_15nm.cif and _60nm.cif, NIST's atom sites with the
 certified cells. (NIST's own block gives gamma = 90° for this hexagonal cell, which
-Völva refuses.)
+Longstone refuses.)
 
 Instrument profile: the run-specific 11-BM calibration is not in the release, so
 the nominal GSAS-II instrument parameters for APS 11-BM at 30 keV are used
@@ -50,9 +50,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from volva.instrument import InstrumentProfile  # noqa: E402
-from volva.io import load_pattern  # noqa: E402
-from volva.pipeline import AnalysisSettings, run_analysis  # noqa: E402
+from longstone.instrument import InstrumentProfile  # noqa: E402
+from longstone.io import load_pattern  # noqa: E402
+from longstone.pipeline import AnalysisSettings, run_analysis  # noqa: E402
 
 LN8 = 8.0 * np.log(2.0)
 # GSAS-II defaultIparms.py, 'APS 30keV 11BM' (Gaussian variance, centidegrees^2)
@@ -60,7 +60,7 @@ GSAS_11BM = {"U": 1.163, "V": -0.126, "W": 0.063}
 
 
 def profile_11bm(wl_nm: float, scale: float = 1.0) -> InstrumentProfile:
-    """Nominal 11-BM profile as a Völva 'total' profile: FWHM^2 = 8 ln2 sigma^2, eta = 0."""
+    """Nominal 11-BM profile as a Longstone 'total' profile: FWHM^2 = 8 ln2 sigma^2, eta = 0."""
     f = LN8 * 1e-4 * scale**2
     return InstrumentProfile(
         name=f"APS 11-BM nominal (GSAS-II default){'' if scale == 1 else f' x{scale:g}'}",
