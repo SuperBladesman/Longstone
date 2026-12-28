@@ -57,9 +57,9 @@ jobs:
         shell: bash
         run: |
           cd "$RUNNER_TEMP"
-          python -W default -c "import volva" 2>&1 | grep -q "now called Longstone"
+          python -W default -c "import volva" 2>&1 | grep "now called Longstone"
           python -W ignore::DeprecationWarning -c "import volva, volva.peaks, longstone.peaks; assert volva.peaks is longstone.peaks"
-          volva-cli --version 2>&1 | grep -q "use longstone-cli"
+          volva-cli --version 2>&1 | grep "use longstone-cli"
 
   pinned:
     name: pinned environment (requirements.txt) / windows
