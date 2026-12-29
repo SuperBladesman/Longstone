@@ -17,6 +17,7 @@ Old code still works: `import volva` gives Longstone's own modules with a `Depre
 - The Methods text and the citation name Longstone, and still give Völva for 4.3.2 and earlier.
 - The README's check of the installation gives the headline as it has been since 4.3.2, 34.0 ± 0.3 nm (it said 33.9 ± 0.2 nm).
 - The README says what each part of a version number means, and why the program is called Longstone.
+- The README has a photo of Longstone Edge, by Jonathan Clitheroe (CC BY-SA 2.0) (#104).
 - The Zenodo DOI of 4.3.2 is recorded in `longstone/citation.py`, `CITATION.cff` and the README (#94).
 - The app icon is redrawn in claret, white and sky blue, the colours the author's tools now share, with the smallest sizes drawn separately so that they stay legible (#98).
 

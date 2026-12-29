@@ -413,10 +413,9 @@ Questions, bug reports and patterns Longstone gets wrong are welcome as GitHub i
 
 ## Why Longstone
 
-<!-- The photo goes here once docs/images/longstone.jpg is in the repository:
-![Longstone Edge, a long limestone ridge, seen from the gritstone edges across the valley](docs/images/longstone.jpg)
-*Photo: Nik Reeves-McLaren, CC BY 4.0*
--->
+![A stone track runs west along the top of Longstone Edge, past a wire fence and rough grass, with heather on the ridge and the valley to the left](docs/images/longstone.jpg)
+
+*Looking west along Longstone Edge, on the track that follows High Rake. Photo: ["Track on Longstone Edge"](https://commons.wikimedia.org/wiki/File:Track_on_Longstone_Edge_-_geograph.org.uk_-_2565172.jpg) by Jonathan Clitheroe, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), resized. The photo keeps that licence; it is not covered by Longstone's MIT licence.*
 
 Longstone Edge is a limestone ridge just north of Great Longstone, in the view from Curbar and Froggatt Edges. It was worked for fluorspar, the mineral fluorite, until 2010 (Hunter & Shaw, 2011). A tool that measures how small crystals are, named after a long ridge mined for them, seemed about right.
 
