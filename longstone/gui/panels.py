@@ -190,7 +190,7 @@ class GuidePane(QWidget):
         page = self.anchors.get(anchor) or self.anchors.get("contents")
         if page is None:
             self.view.setHtml("<p>The guide is not installed with this copy of Longstone. It is in docs/guide on "
-                              "<a href='https://github.com/SuperBladesman/Volva/tree/main/docs/guide'>GitHub</a>.</p>")
+                              "<a href='https://github.com/SuperBladesman/Longstone/tree/main/docs/guide'>GitHub</a>.</p>")
             return
         url = QUrl.fromLocalFile(os.path.join(GUIDE_DIR, page))
         if anchor in self.anchors:

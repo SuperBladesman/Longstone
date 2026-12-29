@@ -42,7 +42,7 @@ abstract: >-
   when a size is only a bound. It is a PySide6 desktop application, a
   command line and a Python package.
 license: MIT
-repository-code: "https://github.com/SuperBladesman/Volva"
+repository-code: "https://github.com/SuperBladesman/Longstone"
 keywords:
   - Völva
   - X-ray diffraction

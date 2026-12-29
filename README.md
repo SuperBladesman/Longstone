@@ -5,7 +5,7 @@
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 ![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-green.svg)
-[![tests](https://github.com/SuperBladesman/Volva/actions/workflows/tests.yml/badge.svg)](https://github.com/SuperBladesman/Volva/actions/workflows/tests.yml)
+[![tests](https://github.com/SuperBladesman/Longstone/actions/workflows/tests.yml/badge.svg)](https://github.com/SuperBladesman/Longstone/actions/workflows/tests.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24293731.svg)](https://doi.org/10.5281/zenodo.24293731)
 
 **Longstone was called Völva until December 2026.** It is the same program, and code that imports `volva` still works ([moving from Völva](#moving-from-völva)).
@@ -70,7 +70,7 @@ The size–strain plot (SSP) is not reported separately. In its dimensionally co
 You need Python 3.11 or later. Longstone is tested with Python 3.11 to 3.13 on Linux, Windows and macOS.
 
 ```bash
-pip install "git+https://github.com/SuperBladesman/Volva.git"
+pip install "git+https://github.com/SuperBladesman/Longstone.git"
 ```
 
 This installs two commands: `longstone`, the desktop application, and `longstone-cli`, the command line. `python -m longstone` does the same as `longstone-cli`, and starts the application if given no arguments.
@@ -89,8 +89,8 @@ Remove the old package first, because both provide `volva`: `pip uninstall volva
 The repository has synthetic example patterns (`examples/`, described in [examples/README.md](examples/README.md)). From a copy of the repository:
 
 ```bash
-git clone https://github.com/SuperBladesman/Volva.git
-cd Volva
+git clone https://github.com/SuperBladesman/Longstone.git
+cd Longstone
 longstone-cli analyse examples/SYNTHETIC_CeO2_Lvol34nm.xy --profile examples/SYNTHETIC_LaB6_profile.json -o results
 ```
 
