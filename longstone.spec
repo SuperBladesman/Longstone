@@ -1,6 +1,7 @@
 # PyInstaller spec for Longstone (one-folder, windowed).
 # Build via build_windows.bat, or:  pyinstaller --noconfirm longstone.spec
 import os
+import subprocess
 import sys
 
 from PyInstaller.utils.hooks import collect_submodules
@@ -9,11 +10,15 @@ hidden = collect_submodules("lmfit") + collect_submodules("asteval") + collect_s
 hidden += ["matplotlib.backends.backend_qtagg"]
 hidden += collect_submodules("gemmi")
 
+# every bundled package's licence goes with the application; the build stops if one is missing
+licences = os.path.join(workpath, "licences")
+subprocess.run([sys.executable, os.path.join(SPECPATH, "tools", "collect_licences.py"), licences], check=True)
+
 a = Analysis(
     ["longstone_app.py"],
     pathex=["."],
     datas=[("longstone/gui/longstone.ico", "longstone/gui"), ("longstone/cylinder_table.npy", "longstone"), ("longstone/guide", "longstone/guide"), ("examples", "examples"),
-           ("README.md", "."), ("VALIDATION.md", "."), ("CHANGELOG.md", ".")],
+           (licences, "licences"), ("README.md", "."), ("VALIDATION.md", "."), ("CHANGELOG.md", ".")],
     hiddenimports=hidden,
     excludes=["tkinter", "PyQt5", "PyQt6", "IPython", "notebook", "pytest"],
 )

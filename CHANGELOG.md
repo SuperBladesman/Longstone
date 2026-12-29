@@ -6,6 +6,10 @@
 
 Old code still works: `import volva` gives Longstone's own modules with a `DeprecationWarning`, and the old commands still run. Both will be removed in 2.0. If Völva was installed with pip, run `pip uninstall volva` before installing Longstone.
 
+### Added
+- **A Windows installer**, `Longstone_1.0.0_Setup.exe`, on the release page (#106). It needs no Python and no administrator rights. GitHub builds it, and installs, uses, updates and uninstalls it before it is added to a release. The licences of the packages inside it come with it.
+- ***Help ▸ Check for updates…*** (#106) asks GitHub for the latest version and shows what has changed. A copy made by the installer can then update itself: the download is checked against the SHA-256 GitHub publishes before it is run. Copies installed with pip are given the command. `longstone-cli check-updates` does the same check. Longstone never contacts GitHub unless asked to.
+
 ### Changed
 - The package is `longstone`; the commands are `longstone` (the application) and `longstone-cli`, and `python -m longstone` does the same as `longstone-cli`. `volva`, `volva-cli` and `python -m volva` run them with a notice.
 - The repository is https://github.com/SuperBladesman/Longstone (#102); GitHub redirects the old address.

@@ -67,6 +67,16 @@ The size–strain plot (SSP) is not reported separately. In its dimensionally co
 
 ## Getting started
 
+### Windows: the installer
+
+Download `Longstone_1.0.0_Setup.exe` from the [latest release](https://github.com/SuperBladesman/Longstone/releases/latest) and double-click it. You need no Python and no administrator rights: it installs into your own user folder, with shortcuts on the desktop and in the Start menu. It needs 64-bit Windows 10 or later.
+
+The installer is not code-signed, so Windows may say "Windows protected your PC". If you downloaded it from the page above, choose *More info*, then *Run anyway*. On a managed PC, IT may need to allow it. The first start takes 10–20 s.
+
+To update, choose *Help ▸ Check for updates…*. If there is a newer version, Longstone shows what has changed, and **Update** downloads the installer, checks it against the SHA-256 that GitHub publishes for it, and runs it once you say so. Your profiles and results are kept. Longstone contacts GitHub only when you ask it to check, and sends only its own name and version. To remove it, use *Settings ▸ Apps* in Windows.
+
+### Any system: pip
+
 You need Python 3.11 or later. Longstone is tested with Python 3.11 to 3.13 on Linux, Windows and macOS.
 
 ```bash
@@ -115,7 +125,7 @@ longstone-cli analyse sample.xy --profile my_instrument_Cu.json --cif P3.cif --c
 longstone-cli analyse sample.xy --profile my_instrument_Cu.json --cell "5.411 5.411 5.411 90 90 90" --space-group Fm-3m
 ```
 
-`longstone-cli calibrate --help` and `longstone-cli analyse --help` list the options. Radiation, Kα₂, size convention, background width, detection threshold and minimum R² can be set there; the resolution limit only in the application and from Python, for now.
+`longstone-cli check-updates` asks GitHub whether there is a newer version. `longstone-cli calibrate --help` and `longstone-cli analyse --help` list the options. Radiation, Kα₂, size convention, background width, detection threshold and minimum R² can be set there; the resolution limit only in the application and from Python, for now.
 
 ### From Python
 
@@ -132,7 +142,7 @@ for key, m in result.methods.items():
 
 `calibrate_from_standard(pattern, wavelength)` builds a profile from a standard pattern and returns it with its log, the fits and the background; `AnalysisSettings` has the settings; `rerun_methods` repeats the methods after peaks are deselected or labelled.
 
-### Windows: a conda environment, or a stand-alone app
+### Windows: a conda environment, or your own build
 
 With Anaconda, from Anaconda Prompt in a copy of the repository:
 
@@ -145,7 +155,7 @@ python -m longstone
 
 `launch_longstone.bat` activates the environment and starts the application, so users can double-click it. If Anaconda is not in `%USERPROFILE%\anaconda3`, edit `CONDA_ROOT` in that file.
 
-For PCs without Anaconda, build a stand-alone app once, on any Windows PC that has it:
+To build the stand-alone app yourself:
 
 ```bat
 conda activate longstone
@@ -154,13 +164,10 @@ build_windows.bat
 
 This runs the tests and builds the app with PyInstaller, which takes a few minutes. Output goes to `%USERPROFILE%\Longstone_build\`, outside any synced folder, because it is about 350 MB:
 
-- `dist\Longstone\Longstone.exe` is the application. Double-click it to check it works.
-- `dist\Longstone\Create desktop shortcut.bat` adds Longstone to the desktop and the Start menu.
-- `Longstone_1.0.0_Setup.exe` is a single-file installer, built only if the free [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed. It installs per user, needs no administrator rights, and creates desktop and Start-menu shortcuts and an uninstaller.
+- `dist\Longstone\Longstone.exe` is the application, and `dist\Longstone\Create desktop shortcut.bat` adds it to the desktop and the Start menu.
+- `Longstone_1.0.0_Setup.exe` is the installer, built only if the free [Inno Setup 6](https://jrsoftware.org/isinfo.php) is installed.
 
-To put it on another PC, run the installer there, or copy the whole `dist\Longstone` folder (*e.g.* to `C:\Users\<name>\AppData\Local\Programs\Longstone`) and double-click *Create desktop shortcut.bat* inside it. The executable is not code-signed, so Windows SmartScreen may say "Windows protected your PC": choose *More info → Run anyway*. On managed PCs, IT may need to allow it. The first start takes 10–20 s.
-
-To update, rebuild, then reinstall or replace the folder. Instrument profiles (`.json`) are stored wherever users save them, not inside the app, so they survive updates.
+The installer on the release page is built on GitHub by [installer.yml](.github/workflows/installer.yml), which installs it, analyses a pattern with it, updates over it and uninstalls it before it is added to the release. The licences of the packages inside it are in its `licences` folder.
 
 ## Learning the theory
 

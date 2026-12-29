@@ -6,6 +6,7 @@ Run from Anaconda Prompt:   python -m longstone
 
 from __future__ import annotations
 
+import ctypes
 import html
 import os
 import sys
@@ -28,7 +29,7 @@ from matplotlib.figure import Figure  # noqa: E402
 
 from .. import __version__  # noqa: E402
 from .. import constants as C  # noqa: E402
-from .. import plots  # noqa: E402
+from .. import plots, updates  # noqa: E402
 from ..instrument import InstrumentProfile, calibrate_from_standard, monochromatic  # noqa: E402
 from ..io import LoadError, load_pattern  # noqa: E402
 from ..wording import count  # noqa: E402
@@ -160,6 +161,8 @@ class MainWindow(QMainWindow):
         self.result = None
         self.peak_index = 0
         self._thread = None
+        self.dlg_update = None
+        self.installer = ""             # a checked installer for main() to start after the window closes
         self._table_updating = False
         self._rerun_timer = QTimer(self, singleShot=True, interval=250, timeout=self._rerun)
         self.theme = str(self.qs.value("theme", "dark"))
@@ -228,6 +231,10 @@ class MainWindow(QMainWindow):
         a.triggered.connect(lambda: self.show_guide("contents"))
         h.addAction(a)
         h.addSeparator()
+        a = QAction("Check for &updates…", self)
+        a.setToolTip("Ask GitHub whether there is a newer version. Longstone only does this when you choose it")
+        a.triggered.connect(self.check_for_updates)
+        h.addAction(a)
         a = QAction("About Longstone", self)
         a.triggered.connect(self.about)
         h.addAction(a)
@@ -612,6 +619,8 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage("Finishing the running analysis…")
             self._thread.quit()
             self._thread.wait()
+        if self.dlg_update is not None:
+            self.dlg_update.close()
         super().closeEvent(e)
 
     def _cleanup(self, *_):
@@ -1023,12 +1032,32 @@ class MainWindow(QMainWindow):
     def explain_tab(self):
         self.show_guide(TAB_HELP.get(self.tabs.tabText(self.tabs.currentIndex()).split(" (")[0], "contents"))
 
+    def check_for_updates(self):
+        from .updates import UpdateDialog
+        if self.dlg_update is not None and self.dlg_update.isVisible():
+            self.dlg_update.raise_()
+            self.dlg_update.activateWindow()
+            return
+        self.dlg_update = UpdateDialog(self)
+        self.dlg_update.install.connect(self._install_update)
+        self.dlg_update.show()
+
+    def _install_update(self, path):
+        """Close, and leave main() to start the installer once the window has gone."""
+        if self._thread is not None:
+            QMessageBox.information(self, "Longstone", "An analysis is running. Wait for it to finish, then try again.")
+            return
+        self.dlg_update.keep()
+        self.installer = path
+        self.close()
+
     def about(self):
         QMessageBox.about(self, "About Longstone",
                           f"<b>Longstone {__version__}</b><br>XRD crystallite size and microstrain analysis.<br><br>"
                           "Voigt-based instrumental correction, integral breadths, six complementary methods and "
                           "an explicit comparison of their assumptions.<br><br>"
-                          f"To cite: {html.escape(citation())}<br><br>University of Sheffield.")
+                          f"To cite: {html.escape(citation())}<br><br>University of Sheffield. Released under the MIT licence. "
+                          "Uses Qt through PySide6, under the LGPL version 3.")
 
     # ------------------------------------------------------------------ table
     def _fill_table(self, keep_state=False):
@@ -1290,6 +1319,15 @@ class MainWindow(QMainWindow):
         self.txt_result.setHtml("".join(H))
 
 
+def _mark_running():
+    """The installed application holds a named mutex, by which the installer knows that a copy is still open."""
+    if sys.platform != "win32" or not getattr(sys, "frozen", False):
+        return None
+    create = ctypes.windll.kernel32.CreateMutexW
+    create.restype = ctypes.c_void_p
+    return create(None, False, "LongstoneIsRunning")
+
+
 def main():
     warnings.filterwarnings("ignore", category=UserWarning, module="uncertainties")
     app = QApplication.instance() or QApplication(sys.argv)
@@ -1300,13 +1338,24 @@ def main():
         app.setWindowIcon(QIcon(icon))
     if sys.platform == "win32":   # own taskbar icon rather than Python's
         try:
-            import ctypes
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Sheffield.Longstone.1")
         except Exception:
             pass
+    mutex = _mark_running()
+    if getattr(sys, "frozen", False):
+        updates.tidy()
     w = MainWindow()
     w.show()
-    return app.exec()
+    code = app.exec()
+    if w.installer:
+        if mutex:
+            ctypes.windll.kernel32.CloseHandle(ctypes.c_void_p(mutex))
+        try:
+            updates.start_installer(w.installer)
+        except OSError as e:            # blocked by Windows or an administrator
+            QMessageBox.warning(None, "Longstone", f"The installer could not be started ({e}). It is here:\n"
+                                f"{w.installer}\n\nLongstone {__version__} is unchanged.")
+    return code
 
 
 if __name__ == "__main__":

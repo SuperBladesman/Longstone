@@ -13,7 +13,17 @@ AppId={{B4E0A6D2-93C5-4F7B-A1D8-2C6E7F50913A}
 AppName=Longstone
 AppVersion={#AppVer}
 AppVerName=Longstone {#AppVer}
-AppPublisher=University of Sheffield
+AppPublisher=Nik Reeves-McLaren
+AppPublisherURL=https://github.com/SuperBladesman/Longstone
+AppSupportURL=https://github.com/SuperBladesman/Longstone/issues
+AppUpdatesURL=https://github.com/SuperBladesman/Longstone/releases
+; Longstone holds this while it is open (longstone/gui/app.py), so files in use are never replaced.
+AppMutex=LongstoneIsRunning
+; Never close Longstone on the user's behalf: a window may hold results not yet exported.
+CloseApplications=no
+; 64-bit only, as Python and Qt are.
+ArchitecturesAllowed=x64compatible
+VersionInfoVersion={#AppVer}
 DefaultDirName={localappdata}\Programs\Longstone
 DefaultGroupName=Longstone
 PrivilegesRequired=lowest
@@ -29,12 +39,24 @@ WizardStyle=modern
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"
 
+[InstallDelete]
+; the libraries of the version being replaced; nothing of the user's is kept here
+Type: filesandordirs; Name: "{app}\_internal"
+
 [Files]
 Source: "{#DistDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
-Name: "{group}\Longstone {#AppVer}"; Filename: "{app}\Longstone.exe"; WorkingDir: "{userdocs}"
-Name: "{userdesktop}\Longstone {#AppVer}"; Filename: "{app}\Longstone.exe"; WorkingDir: "{userdocs}"; Tasks: desktopicon
+Name: "{group}\Longstone"; Filename: "{app}\Longstone.exe"; WorkingDir: "{userdocs}"
+Name: "{userdesktop}\Longstone"; Filename: "{app}\Longstone.exe"; WorkingDir: "{userdocs}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Longstone.exe"; Description: "Start Longstone now"; Flags: nowait postinstall skipifsilent
+; Longstone's own Update button runs this installer with /SILENT /RELAUNCH=1.
+Filename: "{app}\Longstone.exe"; Flags: nowait; Check: Relaunch
+
+[Code]
+function Relaunch: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;

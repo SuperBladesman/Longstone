@@ -241,5 +241,56 @@ prof = w.profile
 w.new_analysis(confirm=False)
 assert w.result is None and w.pattern is None and not w.phases and w.stacking == "none" and w.profile is prof
 assert w.table.rowCount() == 0 and not w.strip.isVisible() and not w.chk_range.isChecked()
+# Help > Check for updates, with a stand-in for GitHub (tests/test_updates.py tests the checks themselves)
+from longstone import updates
+from longstone.gui.updates import UpdateDialog
+asked = []
+
+
+def wait_for(ready):
+    t0 = time.time()
+    while not ready() and time.time() - t0 < 20:
+        app.processEvents(); time.sleep(0.01)
+    assert ready(), "the update window did not get there: " + w.dlg_update.lbl.text()
+
+
+def answer(rel):
+    def f():
+        asked.append(1)
+        if isinstance(rel, Exception):
+            raise rel
+        return rel
+    updates.check = f
+
+
+assert w.dlg_update is None and not asked, "asked GitHub without being told to"
+rel = updates.Release("99.1.0", updates.RELEASES_PAGE, "## New\n- A change\n\n![x](https://example.org/x.png)",
+                      updates.ASSET_PREFIX + "x", "Longstone_99.1.0_Setup.exe", 80_000_000, "0" * 64)
+answer(updates.UpdateError("GitHub could not be reached.")); w.check_for_updates(); d = w.dlg_update
+wait_for(lambda: "could not be reached" in d.lbl.text()); assert d.btn_retry.isVisible() and not d.btn_update.isVisible()
+answer(None); d.check(); wait_for(lambda: "up to date" in d.lbl.text()); assert not d.btn_update.isVisible()
+answer(rel)
+for how, button in (("pip", "btn_copy"), ("source", None), ("folder", None), ("installer", "btn_update")):
+    updates.installed_as = lambda how=how: how
+    d.check(); wait_for(lambda: "99.1.0 is available" in d.lbl.text())
+    assert [b for b in ("btn_copy", "btn_update") if getattr(d, b).isVisible()] == ([button] if button else []), how
+    if out:
+        d.grab().save(os.path.join(out, f"update_{how}.png"))
+folder = tempfile.mkdtemp(prefix=updates.FOLDER_PREFIX); setup = os.path.join(folder, rel.installer_name)
+open(setup, "wb").close()
+updates.download = lambda r, progress, cancelled: (progress(40, 100), setup)[1]
+d.btn_update.click(); wait_for(lambda: "ready to install" in d.lbl.text())
+if out:
+    d.grab().save(os.path.join(out, "update_ready.png"))
+w.dlg_update.close(); assert not os.path.exists(setup), "an installer nobody ran was left behind"
+folder = tempfile.mkdtemp(prefix=updates.FOLDER_PREFIX); setup = os.path.join(folder, rel.installer_name)
+open(setup, "wb").close()
+w.check_for_updates(); d = w.dlg_update; wait_for(lambda: d.btn_update.isVisible()); d.btn_update.click()
+wait_for(lambda: "ready to install" in d.lbl.text())
+w._thread = object(); QMessageBox.information = staticmethod(lambda *a, **k: None); d.btn_update.click()
+assert w.isVisible() and not w.installer, "closed while an analysis was running"
+w._thread = None; d.btn_update.click()
+assert not w.isVisible() and w.installer == setup and os.path.exists(setup), "did not close to install"
+updates.discard(setup)
 print("GUI smoke test passed")
-w.close()
+
