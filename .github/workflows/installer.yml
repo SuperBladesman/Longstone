@@ -42,8 +42,17 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pyinstaller==6.22.3 pyinstaller-hooks-contrib==2026.11
-      - name: Build the application
-        run: pyinstaller --noconfirm --clean --distpath dist --workpath build longstone.spec
+      - name: Build the application, and a second copy that rehearses an update
+        shell: pwsh
+        run: |
+          # a clean PATH, so that no other program's libraries are bundled
+          $py = Split-Path (Get-Command python).Source
+          $env:PATH = "$py;$py\Scripts;$env:SystemRoot\System32;$env:SystemRoot"
+          pyinstaller --noconfirm --clean --distpath dist --workpath build longstone.spec
+          if ($LASTEXITCODE) { exit 1 }
+          $env:LONGSTONE_UPDATE_REHEARSAL = "$PWD\windows\rehearse_update.py"
+          pyinstaller --noconfirm --clean --distpath rehearsal --workpath build_rehearsal longstone.spec
+          if ($LASTEXITCODE) { exit 1 }
       - name: Build the installer
         shell: pwsh
         run: |

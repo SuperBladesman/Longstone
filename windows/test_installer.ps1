@@ -33,6 +33,8 @@ Check (Test-Path $desktop) 'desktop shortcut'
 Check (Test-Path $menu) 'Start menu shortcut'
 Check (Test-Path "$app\_internal\licences\READ ME.txt") 'licences included'
 
+$released = (Get-FileHash $exe).Hash
+
 Write-Host '--- analyse a pattern with the installed application'
 $ex = "$app\_internal\examples"
 $p = Start-Process $exe -ArgumentList 'analyse', "`"$ex\SYNTHETIC_CeO2_Lvol34nm.xy`"", '--profile', "`"$ex\SYNTHETIC_LaB6_profile.json`"", '-o', "`"$PWD\installed_results`"" -PassThru -Wait
@@ -50,9 +52,17 @@ CloseLongstone $p
 Write-Host '--- update, as the Update button does'
 New-Item "$app\_internal\left_over_from_before.txt" -ItemType File | Out-Null
 $before = Get-Date
-python -c "import sys; from longstone import updates; updates.start_installer(sys.argv[1])" $setup
-if ($LASTEXITCODE) { throw 'FAILED: start_installer' }
-$p = WaitForWindow 180
+# An "older" copy (windows\rehearse_update.py) stands in for the installed one. It asks a stand-in for GitHub on
+# this machine, downloads the real installer from it, checks it, closes and runs it.
+Copy-Item rehearsal\Longstone\* $app -Recurse -Force
+Check ((Get-FileHash $exe).Hash -ne $released) 'the older copy is in place'
+$server = Start-Process python -ArgumentList 'windows\rehearse_update.py', "`"$setup`"" -PassThru
+Start-Sleep 3
+Start-Process $exe
+for ($i = 0; $i -lt 240 -and ((Get-FileHash $exe -ErrorAction SilentlyContinue).Hash -ne $released); $i++) { Start-Sleep 1 }
+Check ((Get-FileHash $exe).Hash -eq $released) 'the older copy replaced itself with the released one'
+$p = WaitForWindow 120
+Stop-Process $server
 Check ($null -ne $p) 'the new version started by itself'
 Check ($p.StartTime -gt $before) 'and is a new process'
 Check (-not (Test-Path "$app\_internal\left_over_from_before.txt")) 'the old libraries were removed'
@@ -61,7 +71,7 @@ Check (@(Get-ChildItem (Split-Path $menu)).Count -eq 1) 'one Start menu entry, n
 CloseLongstone $p
 
 Write-Host '--- the installed application knows how it was installed, and asks GitHub'
-$p = Start-Process $exe -ArgumentList 'check-updates', "$PWD\update_check.txt" -PassThru -Wait
+$p = Start-Process $exe -ArgumentList 'check-updates', '-o', "`"$PWD\update_check.txt`"" -PassThru -Wait
 Get-Content update_check.txt
 Check ($p.ExitCode -eq 0) 'GitHub answered the installed application'
 Check ((Get-Content update_check.txt -Raw) -match 'installed as: installer') 'it takes the Update button'

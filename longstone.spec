@@ -20,6 +20,8 @@ a = Analysis(
     datas=[("longstone/gui/longstone.ico", "longstone/gui"), ("longstone/cylinder_table.npy", "longstone"), ("longstone/guide", "longstone/guide"), ("examples", "examples"),
            (licences, "licences"), ("README.md", "."), ("VALIDATION.md", "."), ("CHANGELOG.md", ".")],
     hiddenimports=hidden,
+    # only for windows/test_installer.ps1, to rehearse an update; never set for the application people get
+    runtime_hooks=[os.environ["LONGSTONE_UPDATE_REHEARSAL"]] if os.environ.get("LONGSTONE_UPDATE_REHEARSAL") else [],
     excludes=["tkinter", "PyQt5", "PyQt6", "IPython", "notebook", "pytest"],
 )
 
@@ -97,6 +99,8 @@ if sys.platform == "win32":
             print(f"longstone.spec: FOREIGN DLL {src} -> {repl or 'kept (no replacement found)'}")
             if repl:
                 src = repl
+            elif os.environ.get("GITHUB_ACTIONS"):
+                sys.exit("A library from another program on this machine would be bundled; build with a clean PATH.")
         fixed.append((dest, src, kind))
     a.binaries = fixed
 
