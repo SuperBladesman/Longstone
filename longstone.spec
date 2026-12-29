@@ -104,6 +104,13 @@ if sys.platform == "win32":
         fixed.append((dest, src, kind))
     a.binaries = fixed
 
+# ---------------------------------------------------------------------------
+# Parts of Qt that Longstone does not use. The virtual keyboard is GPL only,
+# which would not suit an application released under MIT; the others are size.
+# ---------------------------------------------------------------------------
+UNUSED_QT = ("virtualkeyboard", "qt6qml", "qt6quick", "qt6pdf", "qpdf", "opengl32sw")
+a.binaries = [b for b in a.binaries if not any(u in os.path.basename(b[0]).lower() for u in UNUSED_QT)]
+
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Longstone", console=False,
           icon="longstone/gui/longstone.ico")

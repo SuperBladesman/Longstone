@@ -268,7 +268,8 @@ rel = updates.Release("99.1.0", updates.RELEASES_PAGE, "## New\n- A change\n\n![
                       updates.ASSET_PREFIX + "x", "Longstone_99.1.0_Setup.exe", 80_000_000, "0" * 64)
 answer(updates.UpdateError("GitHub could not be reached.")); w.check_for_updates(); d = w.dlg_update
 wait_for(lambda: "could not be reached" in d.lbl.text()); assert d.btn_retry.isVisible() and not d.btn_update.isVisible()
-answer(None); d.check(); wait_for(lambda: "up to date" in d.lbl.text()); assert not d.btn_update.isVisible()
+answer(None); d.check(); wait_for(lambda: "no release" in d.lbl.text())
+answer(updates.Release("0.9.0", updates.RELEASES_PAGE)); d.check(); wait_for(lambda: "up to date" in d.lbl.text()); assert not d.btn_update.isVisible()
 answer(rel)
 for how, button in (("pip", "btn_copy"), ("source", None), ("folder", None), ("installer", "btn_update")):
     updates.installed_as = lambda how=how: how
@@ -276,6 +277,9 @@ for how, button in (("pip", "btn_copy"), ("source", None), ("folder", None), ("i
     assert [b for b in ("btn_copy", "btn_update") if getattr(d, b).isVisible()] == ([button] if button else []), how
     if out:
         d.grab().save(os.path.join(out, f"update_{how}.png"))
+answer(updates.Release("99.1.0", updates.RELEASES_PAGE)); d.check(); wait_for(lambda: "not on GitHub yet" in d.lbl.text())
+assert not d.btn_update.isVisible() and d.btn_retry.isVisible()
+answer(rel); d.check(); wait_for(lambda: d.btn_update.isVisible())
 folder = tempfile.mkdtemp(prefix=updates.FOLDER_PREFIX); setup = os.path.join(folder, rel.installer_name)
 open(setup, "wb").close()
 updates.download = lambda r, progress, cancelled: (progress(40, 100), setup)[1]

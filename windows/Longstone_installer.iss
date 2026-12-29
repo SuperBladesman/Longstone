@@ -44,7 +44,9 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
-Source: "{#DistDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+Source: "{#DistDir}\*"; DestDir: "{app}"; Excludes: "\_internal\examples"; Flags: recursesubdirs ignoreversion
+; the examples go beside the application, where an update adds to the folder and never empties it
+Source: "{#DistDir}\_internal\examples\*"; DestDir: "{app}\examples"; Flags: recursesubdirs ignoreversion
 
 [Icons]
 Name: "{group}\Longstone"; Filename: "{app}\Longstone.exe"; WorkingDir: "{userdocs}"
@@ -56,6 +58,17 @@ Filename: "{app}\Longstone.exe"; Description: "Start Longstone now"; Flags: nowa
 Filename: "{app}\Longstone.exe"; Flags: nowait; Check: Relaunch
 
 [Code]
+// The Update button starts this installer as Longstone closes: give it time to finish.
+function InitializeSetup: Boolean;
+var
+  I: Integer;
+begin
+  if ExpandConstant('{param:RELAUNCH|0}') = '1' then
+    for I := 1 to 150 do
+      if CheckForMutexes('LongstoneIsRunning') then Sleep(200) else break;
+  Result := True;
+end;
+
 function Relaunch: Boolean;
 begin
   Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');

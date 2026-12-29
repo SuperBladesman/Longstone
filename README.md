@@ -73,7 +73,7 @@ Download `Longstone_1.0.0_Setup.exe` from the [latest release](https://github.co
 
 The installer is not code-signed, so Windows may say "Windows protected your PC". If you downloaded it from the page above, choose *More info*, then *Run anyway*. On a managed PC, IT may need to allow it. The first start takes 10–20 s.
 
-To update, choose *Help ▸ Check for updates…*. If there is a newer version, Longstone shows what has changed, and **Update** downloads the installer, checks it against the SHA-256 that GitHub publishes for it, and runs it once you say so. Your profiles and results are kept. Longstone contacts GitHub only when you ask it to check, and sends only its own name and version. To remove it, use *Settings ▸ Apps* in Windows.
+To update, choose *Help ▸ Check for updates…*. If there is a newer version, Longstone shows what has changed, and **Update** downloads the installer, checks it against the SHA-256 that GitHub publishes for it (which catches a damaged download), and runs it once you say so. An update replaces the application, not your profiles or results. Longstone contacts GitHub only when you ask it to check, and sends only its own name and version. To remove it, use *Settings ▸ Apps* in Windows.
 
 ### Any system: pip
 

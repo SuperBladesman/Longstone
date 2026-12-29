@@ -264,7 +264,9 @@ def cmd_check_updates(args):
     lines, code = [f"Longstone {__version__}, installed as: {updates.installed_as()}"], 0
     try:
         rel = updates.check()
-        if updates.is_newer(rel):
+        if rel is None:
+            lines.append("GitHub lists no release of Longstone yet.")
+        elif updates.is_newer(rel):
             lines.append(f"Longstone {rel.version} is available: {rel.page}")
             if updates.installed_as() == "pip":
                 lines.append(f"To update: {updates.pip_command(rel)}")

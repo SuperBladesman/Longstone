@@ -25,7 +25,7 @@ def serve(installer):
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            body = data if self.path.startswith("/download/") else json.dumps(record).encode()
+            body = data if self.path.startswith("/download/") else json.dumps([record]).encode()
             self.send_response(200)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -42,7 +42,7 @@ def rehearse():
     from longstone.gui import app
     newer = updates.is_newer
     updates.is_newer = lambda release: newer(release, "0.9.0")
-    updates.LATEST_URL, updates.ASSET_PREFIX = BASE + "/latest", BASE + "/download/"
+    updates.LIST_URL, updates.ASSET_PREFIX = BASE + "/releases", BASE + "/download/"
     show = app.MainWindow.show
 
     def shown(window):

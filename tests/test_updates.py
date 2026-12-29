@@ -44,7 +44,7 @@ def github(monkeypatch, tmp_path):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_port}"
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
-    monkeypatch.setattr(updates, "LATEST_URL", base + "/latest")
+    monkeypatch.setattr(updates, "LIST_URL", base + "/latest")
     monkeypatch.setattr(updates, "ASSET_PREFIX", base + "/download/")
     monkeypatch.setattr(updates.tempfile, "tempdir", str(tmp_path))
     answers["/download/v1.2.0/Longstone_1.2.0_Setup.exe"] = (200, SETUP)
@@ -53,7 +53,7 @@ def github(monkeypatch, tmp_path):
     server.server_close()
 
 
-def publish(github, data):
+def publish(github, *data):
     github["/latest"] = (200, json.dumps(data).encode())
 
 
@@ -67,6 +67,65 @@ def test_versions_compare_as_numbers():
 @pytest.mark.parametrize("tag", ["v4.3.2", "v4.1.3", "4.2.0"])
 def test_a_release_made_as_volva_is_never_offered(tag):
     assert updates.read_release({**record(), "tag_name": tag}) is None
+
+
+def test_takes_the_highest_longstone_version_whatever_the_order(github):
+    publish(github, record("1.1.0"), {**record("1.3.0"), "prerelease": True}, {**record("1.4.0"), "draft": True},
+            record("4.3.2"), record("1.2.0"), record("1.0.0"))
+    assert updates.check().version == "1.2.0"
+    publish(github, record("4.3.2"))
+    assert updates.check() is None
+    assert updates.read_release(record("4.0.0")).version == "4.0.0"     # Longstone's own, one day
+
+
+def test_a_broken_reply_gives_a_message(monkeypatch):
+    def broken(*a, **k):
+        raise updates.http.client.IncompleteRead(b"")
+    monkeypatch.setattr(updates.urllib.request, "urlopen", broken)
+    with pytest.raises(updates.UpdateError):
+        updates.check()
+
+
+def test_the_application_starts_the_installer_only_after_an_update_was_asked_for(monkeypatch):
+    pytest.importorskip("PySide6.QtWidgets")
+    from longstone.gui import app
+    order = []
+
+    class App:
+        def __getattr__(self, name):
+            return lambda *a: None
+
+        def exec(self):
+            order.append("closed")
+            return 0
+
+    class Window:
+        installer = ""
+
+        def show(self):
+            order.append("open")
+    monkeypatch.setattr(app.QApplication, "instance", staticmethod(lambda: App()))
+    monkeypatch.setattr(app, "QIcon", lambda path: None)        # a real one needs a real QApplication
+    monkeypatch.setattr(app, "MainWindow", Window)
+    monkeypatch.setattr(updates, "start_installer", lambda p: order.append(p))
+    assert app.main() == 0 and order == ["open", "closed"]
+    order.clear()
+    Window.installer = "setup.exe"
+    assert app.main() == 0 and order == ["open", "closed", "setup.exe"]
+
+
+def test_file_windows_never_open_inside_the_application(tmp_path, monkeypatch):
+    from longstone.gui.app import MainWindow
+
+    class W:
+        class qs:
+            value = staticmethod(lambda key, default: str(last))
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "Longstone" / "Longstone.exe"))
+    last = tmp_path / "Longstone" / "examples"
+    assert MainWindow._dir(W) == os.path.expanduser("~")
+    last = tmp_path / "data"
+    assert MainWindow._dir(W) == str(last)
 
 
 def test_reads_the_release_and_its_installer(github):
@@ -89,7 +148,7 @@ def test_an_installer_that_cannot_be_checked_is_not_offered(asset):
 
 
 @pytest.mark.parametrize("answer", [(403, b""), (429, b""), (404, b""), (500, b""), (200, b"<html>sign in</html>"),
-                                    (200, b"[]"), (200, b'{"tag_name": "nightly"}'), (200, b'{"tag_name": null}')])
+                                    (200, b"{}"), (200, b'[{"tag_name": "nightly"}]'), (200, b'[{"tag_name": null}]')])
 def test_an_answer_that_is_not_a_release_gives_a_message(github, answer):
     github["/latest"] = answer
     with pytest.raises(updates.UpdateError) as e:
@@ -99,7 +158,7 @@ def test_an_answer_that_is_not_a_release_gives_a_message(github, answer):
 
 def test_no_connection_gives_a_message(monkeypatch):
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
-    monkeypatch.setattr(updates, "LATEST_URL", "http://127.0.0.1:9/latest")
+    monkeypatch.setattr(updates, "LIST_URL", "http://127.0.0.1:9/latest")
     with pytest.raises(updates.UpdateError, match="could not be reached"):
         updates.check()
 

@@ -110,6 +110,9 @@ class UpdateDialog(QDialog):
         if self._stop.is_set():
             return
         self.release = release
+        if release is None:
+            self._show("GitHub lists no release of Longstone yet.", self.btn_page)
+            return
         if not updates.is_newer(release):
             self._show(f"<b>Longstone {__version__} is up to date.</b>")
             return
@@ -129,6 +132,9 @@ class UpdateDialog(QDialog):
         elif how == "source":
             self._show(f"{head}<br>This copy runs from a folder of the source code. To update it, replace that folder "
                        "with the new version from the release page, or use <i>git pull</i>.", self.notes, self.btn_page)
+        elif how == "installer":
+            self._show(f"{head}<br>Its Windows installer is not on GitHub yet: it is usually added within an hour of "
+                       "the release. Try again later.", self.notes, self.btn_page, self.btn_retry)
         else:
             self._show(f"{head}<br>Download it from the release page.", self.notes, self.btn_page)
 

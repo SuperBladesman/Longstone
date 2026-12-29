@@ -6,12 +6,14 @@ chooses Help > Check for updates. The request asks GitHub for the latest
 release and sends nothing but Longstone's name and version.
 
 An installer is run only if it is the one named in GitHub's own record of the
-release and its SHA-256 matches the one in that record.
+release and its SHA-256 matches the one in that record. That catches a damaged
+or altered download; it cannot show that the release itself is genuine.
 """
 
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -28,12 +30,13 @@ from pathlib import Path
 from typing import Callable, Optional, Tuple
 
 from . import __version__
-from .citation import was_volva
 
 REPO = "SuperBladesman/Longstone"
-LATEST_URL = f"https://api.github.com/repos/{REPO}/releases/latest"
+LIST_URL = f"https://api.github.com/repos/{REPO}/releases?per_page=100"
 RELEASES_PAGE = f"https://github.com/{REPO}/releases/latest"
 ASSET_PREFIX = f"https://github.com/{REPO}/releases/download/"
+# made as Völva, before Longstone's numbers started again at 1.0.0; not newer versions of Longstone
+VOLVA_VERSIONS = {"4.1.3", "4.2.0", "4.2.1", "4.3.0", "4.3.1", "4.3.2"}
 TIMEOUT_S = 20
 FOLDER_PREFIX = "longstone-update-"
 
@@ -73,11 +76,11 @@ def is_newer(release: Optional[Release], than: str = __version__) -> bool:
 
 
 def read_release(data: dict) -> Optional[Release]:
-    """GitHub's record of a release; None for one made as Völva, whose numbers ran to 4.3.2."""
+    """GitHub's record of a release; None for one made as Völva."""
     if not isinstance(data, dict) or not isinstance(data.get("tag_name"), str):
         raise UpdateError("GitHub's answer was not a release.")
     version = ".".join(str(n) for n in parse_version(data["tag_name"]))
-    if was_volva(version):
+    if version in VOLVA_VERSIONS:
         return None
     page = data.get("html_url") or ""
     rel = Release(version, page if page.startswith(f"https://github.com/{REPO}/") else RELEASES_PAGE,
@@ -107,18 +110,22 @@ def _open(url: str):
             raise UpdateError("A secure connection to GitHub could not be made. Your network may inspect secure "
                               "traffic; the releases page in your browser may still work.") from e
         raise UpdateError("GitHub could not be reached. Check the internet connection and try again.") from e
-    except OSError as e:
+    except (OSError, http.client.HTTPException) as e:
         raise UpdateError("GitHub could not be reached. Check the internet connection and try again.") from e
 
 
 def check() -> Optional[Release]:
     """The latest release of Longstone on GitHub, or None if there is none yet."""
     try:
-        with _open(LATEST_URL) as r:
-            data = json.loads(r.read(5_000_000).decode("utf-8"))
-    except (OSError, ValueError) as e:
+        with _open(LIST_URL) as r:
+            data = json.loads(r.read(20_000_000).decode("utf-8"))
+    except (OSError, ValueError, http.client.HTTPException) as e:
         raise UpdateError("GitHub's answer could not be read. Try again later.") from e
-    return read_release(data)
+    if not isinstance(data, list):
+        raise UpdateError("GitHub's answer was not a list of releases.")
+    # the highest version, not the one GitHub calls "latest", which could be one made as Völva
+    found = [read_release(d) for d in data if isinstance(d, dict) and not d.get("draft") and not d.get("prerelease")]
+    return max((r for r in found if r is not None), key=lambda r: parse_version(r.version), default=None)
 
 
 def installed_as() -> str:
@@ -160,7 +167,7 @@ def download(release: Release, progress: Callable[[int, int], None] = lambda don
             raise UpdateError("The download does not match the file GitHub published, so it was deleted and not "
                               "run. Try again.")
         return path
-    except OSError as e:
+    except (OSError, http.client.HTTPException) as e:
         discard(path)
         raise UpdateError("The download did not finish. Check the internet connection and the free disk space, "
                           "and try again.") from e

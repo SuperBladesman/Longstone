@@ -644,7 +644,14 @@ class MainWindow(QMainWindow):
         return True
 
     def _dir(self):
-        return self.qs.value("last_dir", os.path.expanduser("~"))
+        """Where file windows open: the last folder used, but never inside the application, which an update
+        replaces."""
+        last = str(self.qs.value("last_dir", "") or "")
+        if getattr(sys, "frozen", False):
+            app = os.path.normcase(os.path.dirname(os.path.abspath(sys.executable)))
+            if (os.path.normcase(os.path.abspath(last or app)) + os.sep).startswith(app + os.sep):
+                last = ""
+        return last or os.path.expanduser("~")
 
     # ------------------------------------------------------------------ actions
     def open_pattern(self):
@@ -1322,10 +1329,10 @@ class MainWindow(QMainWindow):
 def _mark_running():
     """The installed application holds a named mutex, by which the installer knows that a copy is still open."""
     if sys.platform != "win32" or not getattr(sys, "frozen", False):
-        return None
+        return
     create = ctypes.windll.kernel32.CreateMutexW
     create.restype = ctypes.c_void_p
-    return create(None, False, "LongstoneIsRunning")
+    create(None, False, "LongstoneIsRunning")
 
 
 def main():
@@ -1341,15 +1348,13 @@ def main():
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Sheffield.Longstone.1")
         except Exception:
             pass
-    mutex = _mark_running()
+    _mark_running()
     if getattr(sys, "frozen", False):
         updates.tidy()
     w = MainWindow()
     w.show()
     code = app.exec()
-    if w.installer:
-        if mutex:
-            ctypes.windll.kernel32.CloseHandle(ctypes.c_void_p(mutex))
+    if w.installer:                     # it waits for the mutex, which Windows frees as this process ends
         try:
             updates.start_installer(w.installer)
         except OSError as e:            # blocked by Windows or an administrator
