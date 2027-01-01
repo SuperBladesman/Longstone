@@ -110,9 +110,14 @@ QPushButton#link {{ border: none; padding: 4px 0; color: {t['accent']}; font-wei
 QPushButton#link:hover {{ text-decoration: underline; }}
 QCheckBox, QRadioButton {{ color: {t['body']}; spacing: 8px; }}
 QTabWidget::pane {{ border: none; border-top: 1px solid {t['divider']}; }}
-QTabBar::tab {{ background: transparent; color: {t['label']}; padding: 8px 11px; border: none; }}
+QTabBar::tab {{ background: transparent; color: {t['label']}; padding: 8px 14px; border: none; }}
 QTabBar::tab:selected {{ color: {t['text']}; font-weight: 600; border-bottom: 2px solid {t['accent']}; }}
 QTabBar::tab:hover {{ color: {t['text']}; }}
+QTabWidget#views::pane {{ border: none; }}
+QTabWidget#views::tab-bar {{ left: 2px; }}
+QTabWidget#views QTabBar::tab {{ padding: 5px 12px; margin: 8px 4px 2px 0; border: 1px solid {t['divider']};
+    border-radius: 8px; }}
+QTabWidget#views QTabBar::tab:selected {{ background: {t['selection']}; border: 1px solid {t['rule']}; }}
 QTableWidget, QListWidget {{ background: {t['page']}; color: {t['body']}; gridline-color: {t['divider']};
     border: 1px solid {t['divider']}; border-radius: 8px; selection-background-color: {t['selection']};
     selection-color: {t['text']}; alternate-background-color: {t['band']}; }}

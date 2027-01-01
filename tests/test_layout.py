@@ -25,7 +25,9 @@ def state():
     return {"right": w.geometry().right(), "bottom": w.geometry().bottom(), "maximised": w.isMaximized(),
             "run_bottom": w.btn_run.mapToGlobal(w.btn_run.rect().bottomLeft()).y(),
             "needs": content.minimumSizeHint().width(), "shown": w.rail_scroll.viewport().width(),
-            "run_right": w.btn_run.mapTo(w.rail, w.btn_run.rect().topRight()).x(), "rail": w.rail.width()}
+            "run_right": w.btn_run.mapTo(w.rail, w.btn_run.rect().topRight()).x(), "rail": w.rail.width(),
+            "tabs": sum(w.tabs.tabBar().tabRect(i).width() for i in range(w.tabs.count())),
+            "tabs_room": w.tabs.width() - w.btn_help.width()}
 out = [state()]
 w.apply_theme("light"); settle(); out.append(state())
 print("RESULT" + json.dumps(out))
@@ -49,4 +51,5 @@ def test_the_window_fits_the_screen(tmp_path, width, height, points, maximised):
         assert s["right"] < width and s["bottom"] < height, s
         assert s["run_bottom"] < height, "the Analyse button is below the edge of the screen"
         assert s["shown"] >= s["needs"], "the steps are cut off at the side"
+        assert s["tabs"] <= s["tabs_room"], "the main tabs do not fit in their row"
         assert s["run_right"] <= s["rail"] and s["maximised"] is maximised, s
