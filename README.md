@@ -283,7 +283,7 @@ Every CSV starts with `#` header lines giving the version, run time, file checks
 
 Exported figures are drawn at the width they will be printed, so 8 pt text is 8 pt on the page. They have no gridlines, titles or boxes of results, which belong in the legend; text in the PDF stays editable; and series differ in symbol or line style as well as colour, so a figure still works in greyscale. Each is saved as a PDF (vector) and a PNG (600 dpi).
 
-*File ▸ Save current figure* saves the plot on show, with the zoom you have set, for the publisher, column width and format (PDF, TIFF, PNG, SVG or EPS) you choose. It saves what is on screen: the pattern keeps its residuals in units of σ, where the exported pattern has the usual difference curve, so the draft legend fits the exported one. *File ▸ Export results* then uses the same publisher. On the command line, use `--journal`:
+*File ▸ Save current figure* saves the plot on show, with the zoom you have set, for the publisher, column width and format (PDF, TIFF, PNG, SVG or EPS) you choose. It saves what is on screen: the pattern keeps its residuals in units of σ, where the exported pattern has the usual difference curve, so the draft legend fits the exported one. *File ▸ Export results* then uses the same publisher. On the command line, use `--journal`, and `--figure-formats` for other formats (`--figure-formats tiff svg`):
 
 | `--journal` | Single column / mm | Full width / mm | Text / pt |
 |---|---|---|---|

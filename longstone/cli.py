@@ -18,7 +18,7 @@ import traceback
 import warnings
 from collections import Counter
 
-from .figures import SPECS
+from .figures import FORMATS, SPECS
 from . import __version__
 from . import constants as C
 
@@ -174,7 +174,7 @@ def cmd_analyse(args):
         try:
             res = run_analysis(pat, prof, s)
             paths = write_bundle(res, args.output, base=names[fpath], figures=not args.no_figures,
-                                 journal=args.journal)
+                                 journal=args.journal, formats=args.figure_formats)
         except LoadError as e:
             print(f"{fpath}: {e}", file=sys.stderr)
             status = 1
@@ -226,6 +226,8 @@ def build_parser():
     a.add_argument("--no-figures", action="store_true")
     a.add_argument("--journal", default="general", choices=list(SPECS),
                    help="size and text of the figures for this publisher (default: 90 and 180 mm, 8 pt)")
+    a.add_argument("--figure-formats", nargs="+", default=["pdf", "png"], choices=list(FORMATS), metavar="FORMAT",
+                   help="one or more of " + ", ".join(FORMATS) + " (default: pdf png)")
     a.add_argument("--cif", action=_PhaseOrder, metavar="FILE",
                    help="index against the phase in this CIF; repeat for more phases. The first phase given, "
                         "by --cif or --cell, is the one analysed")

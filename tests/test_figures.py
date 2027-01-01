@@ -63,6 +63,7 @@ def test_size_text_and_lines(res, name, journal):
         assert not any(g.get_visible() for g in ax.get_xgridlines() + ax.get_ygridlines())
 
 
+@figures.print_fonts()
 def _check_text(fig):
     """No label off the page and none over another."""
     FigureCanvasAgg(fig).draw()
@@ -138,9 +139,12 @@ def cases(res):
             "bare": _example("SYNTHETIC_CeO2_Lvol34nm.xy", profile=False)}
 
 
+@pytest.mark.parametrize("font", ["first choice", "DejaVu Sans"])             # DejaVu is what is always there, and wide
 @pytest.mark.parametrize("case", ["ceo2", "p3", "sharp", "bare"])
-def test_every_case_draws_cleanly(cases, case):
+def test_every_case_draws_cleanly(cases, case, font, monkeypatch):
     """Whatever the result holds: something is drawn, and no text is off the page or over other text."""
+    if font != "first choice":
+        monkeypatch.setattr(figures, "FONTS", [font])
     r = cases[case]
     for name, f in figures.FIGURES.items():
         if not f.available(r):
@@ -243,7 +247,9 @@ def test_overlapping_fits_draw_the_nearer_one():
 
 def test_command_line_journal(tmp_path):
     main(["analyse", os.path.join(HERE, "SYNTHETIC_CeO2_Lvol34nm_strain0.106pc.xy"), "--profile",
-          os.path.join(HERE, "SYNTHETIC_LaB6_profile.json"), "-o", str(tmp_path), "--journal", "rsc"])
+          os.path.join(HERE, "SYNTHETIC_LaB6_profile.json"), "-o", str(tmp_path), "--journal", "rsc",
+          "--figure-formats", "pdf", "svg"])
     names = os.listdir(tmp_path / "figures")
-    assert sum(n.endswith(".pdf") for n in names) == 8 and sum(n.endswith("_data.csv") for n in names) == 8
+    assert sum(n.endswith(".pdf") for n in names) == 8 and not any(n.endswith(".png") for n in names)
+    assert sum(n.endswith(".svg") for n in names) == 8 and sum(n.endswith("_data.csv") for n in names) == 8
     assert any(n.endswith("_legends.txt") for n in names)

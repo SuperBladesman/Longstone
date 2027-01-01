@@ -501,7 +501,9 @@ def _thin_indices(fig) -> None:
     """Leave out the indices that would print over others or over a legend."""
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     canvas = FigureCanvasAgg(fig)
+    canvas.draw()                             # twice: the second pass settles the constrained layout
     canvas.draw()
+    fig.set_layout_engine("none")             # and it stays there when a label goes
     r = canvas.get_renderer()
     for ax in fig.axes:
         leg = ax.get_legend()

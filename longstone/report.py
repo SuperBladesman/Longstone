@@ -471,7 +471,8 @@ def session_dict(res: AnalysisResult) -> dict:
 
 
 def write_bundle(res: AnalysisResult, out_dir: str, base: str | None = None, figures: bool = True,
-                 dpi: int = 600, journal: str = "general") -> list:
+                 dpi: int = 600, journal: str = "general",
+                 formats=("png", "pdf")) -> list:
     os.makedirs(out_dir, exist_ok=True)
     base = base or os.path.splitext(res.pattern.name)[0]
     paths = []
@@ -499,7 +500,7 @@ def write_bundle(res: AnalysisResult, out_dir: str, base: str | None = None, fig
     paths.append(p)
     if figures:
         from .figures import write_figures
-        paths += write_figures(res, os.path.join(out_dir, "figures"), base, journal, dpi)
+        paths += write_figures(res, os.path.join(out_dir, "figures"), base, journal, dpi, formats)
     return paths
 
 
