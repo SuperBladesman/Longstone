@@ -1125,15 +1125,14 @@ class MainWindow(QMainWindow):
         """The view redrawn for the page, with the same axis ranges as on screen if asked."""
         key = self.VIEW_FIGURES.get(view, view)
         tab = self.plot_tabs[view]
-        # the pattern keeps the panels on show: residuals in σ below it, rather than the difference curve
-        fig = figures.build(key, self.result, journal, width, draw=lambda f, _res: tab.draw_fn(f),
-                            letters=view != "Gallery")
-        if keep_zoom and len(fig.axes) == len(tab.fig.axes):
-            for a, b in zip(fig.axes, tab.fig.axes):
-                if tab.zoomed():
+        def draw(f, _res):
+            tab.draw_fn(f)
+            if keep_zoom and tab.zoomed() and len(f.axes) == len(tab.fig.axes):
+                for a, b in zip(f.axes, tab.fig.axes):
                     a.set_xlim(b.get_xlim())
                     a.set_ylim(b.get_ylim())
-        return fig
+        # the pattern keeps the panels on show: residuals in σ below it, rather than the difference curve
+        return figures.build(key, self.result, journal, width, draw=draw, letters=view != "Gallery")
 
     # ------------------------------------------------------------------ guide (#77)
     def _build_guide(self):

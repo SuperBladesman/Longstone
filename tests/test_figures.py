@@ -151,9 +151,29 @@ def test_every_case_draws_cleanly(cases, case, font, monkeypatch):
             continue
         for journal in ("rsc", "iucr"):
             fig = figures.build(name, r, journal)
+            on_screen = plots.Figure(figsize=(10, 6))
+            f.draw(on_screen, r)
+            for a, b in zip(fig.axes, on_screen.axes):           # nothing is lost on the way to print
+                assert len(a.lines) == len(b.lines) and bool(a.get_xlabel()) == bool(b.get_xlabel())
+                assert bool(a.get_ylabel()) == bool(b.get_ylabel()) and len(a.get_xticks()) > 1
+            if name == "comparison":
+                named = [t.get_text() for t in _visible_text(fig)]
+                assert "Halder–Wagner" in named and "Scherrer" in named
             assert any(ax.lines or ax.collections for ax in fig.axes), name
             _check_text(fig)
             assert f.caption(r) and len(list(f.data(r)[1])) > 0, name
+
+
+@pytest.mark.parametrize("xmax", [118, 121, 123, 124.5, 125.5, 129])
+def test_no_tick_runs_off_the_page(res, xmax):
+    """Wherever the axis ends, as after a zoom."""
+    def draw(f, r):
+        plots.plot_sizes(f, r)
+        f.axes[0].set_xlim(24, xmax)
+    for journal in figures.SPECS:
+        _check_text(figures.build("sizes", res, journal, draw=draw))
+        _check_text(figures.build("instrument", res, journal, draw=lambda f, r: (
+            plots.plot_instrument(f, r.profile, r), [a.set_xlim(8, xmax) for a in f.axes])))
 
 
 def test_legends_say_only_what_is_drawn(cases):

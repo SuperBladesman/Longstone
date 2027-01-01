@@ -500,9 +500,16 @@ def build(name: str, res, journal: str = DEFAULT, width: Optional[str] = None, d
 def _thin_indices(fig) -> None:
     """Leave out the indices that would print over others or over a legend."""
     from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.ticker import ScalarFormatter
     canvas = FigureCanvasAgg(fig)
-    canvas.draw()                             # twice: the second pass settles the constrained layout
     canvas.draw()
+    for ax in fig.axes:                       # keep these ticks: a new one could run off the page
+        for axis in (ax.xaxis, ax.yaxis):
+            if isinstance(axis.get_major_formatter(), ScalarFormatter):        # not the names of the methods
+                lo, hi = sorted(axis.get_view_interval())
+                axis.set_ticks([v for v in axis.get_majorticklocs() if lo <= v <= hi])
+    canvas.draw()
+    canvas.draw()                             # the second pass settles the constrained layout
     fig.set_layout_engine("none")             # and it stays there when a label goes
     r = canvas.get_renderer()
     for ax in fig.axes:
