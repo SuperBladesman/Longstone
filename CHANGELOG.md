@@ -25,6 +25,9 @@ Old code still works: `import volva` gives Longstone's own modules with a `Depre
 - The Zenodo DOI of 4.3.2 is recorded in `longstone/citation.py`, `CITATION.cff` and the README (#94).
 - The app icon is redrawn in claret, white and sky blue, the colours the author's tools now share, with the smallest sizes drawn separately so that they stay legible (#98).
 
+### Fixed
+- The window opens maximised when the screen has no room for its usual size, as on a laptop scaled to 125 % (#108). The Analyse button was hidden below the edge of the screen. The steps on the left are never cut off at the side, and the scroll bars no longer have a hatched background.
+
 ## 4.3.2: 22nd December 2026
 
 Völva 4.3.2 corrects the uncertainties of fitted peak widths, which were too small, and two decisions that rested on them: whether broadening is faults or strain, and whether one odd reflection makes a sample anisotropic. **Some results change, though no fitted width does:** strain-free sizes moved by at most 0.3 % in tests, but verdicts on faint strain, stacking faults and anisotropy can differ from 4.3.1's. Quote the version used.

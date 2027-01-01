@@ -14,7 +14,7 @@ import traceback
 import warnings
 
 import numpy as np
-from PySide6.QtCore import QObject, QSettings, Qt, QThread, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QSettings, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QAction, QColor, QFontDatabase, QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDockWidget, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame,
                                QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow,
@@ -149,11 +149,34 @@ def open_settings(org="UniversityOfSheffield", new="Longstone", old="Volva"):
     return qs
 
 
+class RailScroll(QScrollArea):
+    """Scrolls the workflow steps up and down only: always as wide as the steps need, whatever font, display
+    scaling or theme changes that width, so nothing is cut off at the side."""
+
+    def __init__(self, content):
+        super().__init__()
+        self.setWidgetResizable(True)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setWidget(content)
+        content.installEventFilter(self)
+        self._fit()
+
+    def _fit(self):
+        bar = self.verticalScrollBar().sizeHint().width()
+        self.setMinimumWidth(self.widget().minimumSizeHint().width() + bar + 2)
+
+    def eventFilter(self, obj, event):
+        if obj is self.widget() and event.type() in (QEvent.LayoutRequest, QEvent.Show, QEvent.FontChange,
+                                                     QEvent.StyleChange, QEvent.Polish):
+            self._fit()
+        return super().eventFilter(obj, event)
+
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f"Longstone {__version__}: crystallite size and strain")
-        self.resize(1500, 950)
+        self._fit_screen(1500, 950)
         self.qs = open_settings()
         self.pattern = None
         self.profile = None
@@ -177,6 +200,16 @@ class MainWindow(QMainWindow):
         self._refresh_all()
 
     # ------------------------------------------------------------------ UI
+    def _fit_screen(self, width, height):
+        """Open at this size if the screen has room for it, and maximised if not (a laptop, or a display scaled
+        to 125 % or more), so that the Analyse button is never below the edge."""
+        room = self.screen().availableGeometry().size()
+        if width > room.width() or height + 40 > room.height():         # 40 for the title bar
+            self.resize(min(width, int(0.9 * room.width())), min(height, int(0.85 * room.height())))
+            self.setWindowState(Qt.WindowMaximized)
+        else:
+            self.resize(width, height)
+
     def _build_menu(self):
         m = self.menuBar().addMenu("&File")
         for text, slot, key in [
@@ -289,9 +322,9 @@ class MainWindow(QMainWindow):
         for sp in (self.sp_tmin, self.sp_tmax):
             sp.valueChanged.connect(self._range_edited)
         rr.addWidget(self.chk_range)
-        rr.addWidget(self.sp_tmin)
+        rr.addWidget(self.sp_tmin, 1)
         rr.addWidget(QLabel("–"))
-        rr.addWidget(self.sp_tmax)
+        rr.addWidget(self.sp_tmax, 1)
         c.add(rr)
         lv.addWidget(c)
 
@@ -362,13 +395,13 @@ class MainWindow(QMainWindow):
         self.progress.setRange(0, 0)
         self.progress.setVisible(False)
 
+        # boxes side by side may be narrower than Qt suggests, which allows for more digits than they hold
+        for sp, w in ((self.sp_tmin, 84), (self.sp_tmax, 84), (self.sp_ka1, 104), (self.sp_ka2, 104), (self.sp_bg, 84)):
+            sp.setMinimumWidth(w)
         for cb in (self.cmb_standard, self.cmb_wl, self.cmb_size):
             cb.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
             cb.setMinimumContentsLength(14)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
-        scroll.setWidget(left)
+        self.rail_scroll = scroll = RailScroll(left)
         rail = QWidget()
         rail.setObjectName("page")
         rv = QVBoxLayout(rail)
@@ -412,8 +445,9 @@ class MainWindow(QMainWindow):
         tv.addWidget(self.tabs, 1)
         split.addWidget(top)
         split.setStretchFactor(1, 1)
+        split.setChildrenCollapsible(False)
         self.main_split = split
-        split.setSizes([480, 1050])
+        split.setSizes([480, 1020])
 
         self.txt_result = QTextBrowser()
         self.results_view = ResultsView(self.txt_result)
@@ -502,13 +536,6 @@ class MainWindow(QMainWindow):
         app = QApplication.instance()
         if app is not None:
             app.setStyleSheet(stylesheet(self.theme))
-        if hasattr(self, "rail"):
-            # the steps' width under this style sheet, plus the scroll bar and margins
-            w = self.rail_content.minimumSizeHint().width() + 40
-            self.rail.setMinimumWidth(w)
-            sizes = self.main_split.sizes()
-            if sizes and sizes[0] < w:
-                self.main_split.setSizes([w, max(sum(sizes) - w, 600)])
         if hasattr(self, "act_theme") and self.act_theme.isChecked() != (self.theme == "light"):
             self.act_theme.setChecked(self.theme == "light")
         if hasattr(self, "results_view"):

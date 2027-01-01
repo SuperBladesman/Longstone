@@ -110,7 +110,7 @@ QPushButton#link {{ border: none; padding: 4px 0; color: {t['accent']}; font-wei
 QPushButton#link:hover {{ text-decoration: underline; }}
 QCheckBox, QRadioButton {{ color: {t['body']}; spacing: 8px; }}
 QTabWidget::pane {{ border: none; border-top: 1px solid {t['divider']}; }}
-QTabBar::tab {{ background: transparent; color: {t['label']}; padding: 8px 14px; border: none; }}
+QTabBar::tab {{ background: transparent; color: {t['label']}; padding: 8px 11px; border: none; }}
 QTabBar::tab:selected {{ color: {t['text']}; font-weight: 600; border-bottom: 2px solid {t['accent']}; }}
 QTabBar::tab:hover {{ color: {t['text']}; }}
 QTableWidget, QListWidget {{ background: {t['page']}; color: {t['body']}; gridline-color: {t['divider']};
@@ -126,6 +126,7 @@ QScrollBar::handle:vertical {{ background: {t['rule']}; border-radius: 5px; min-
 QScrollBar:horizontal {{ background: {t['page']}; height: 10px; }}
 QScrollBar::handle:horizontal {{ background: {t['rule']}; border-radius: 5px; min-width: 24px; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: none; }}
 QSplitter::handle {{ background: {t['divider']}; }}
 QProgressBar {{ border: 1px solid {t['rule']}; border-radius: 6px; background: {t['page']}; height: 8px; }}
 QProgressBar::chunk {{ background: {t['accent']}; }}
