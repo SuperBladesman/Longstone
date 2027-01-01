@@ -1,6 +1,7 @@
 # PyInstaller spec for Longstone (one-folder, windowed).
 # Build via build_windows.bat, or:  pyinstaller --noconfirm longstone.spec
 import os
+import subprocess
 import sys
 
 from PyInstaller.utils.hooks import collect_submodules
@@ -9,12 +10,18 @@ hidden = collect_submodules("lmfit") + collect_submodules("asteval") + collect_s
 hidden += ["matplotlib.backends.backend_qtagg"]
 hidden += collect_submodules("gemmi")
 
+# every bundled package's licence goes with the application; the build stops if one is missing
+licences = os.path.join(workpath, "licences")
+subprocess.run([sys.executable, os.path.join(SPECPATH, "tools", "collect_licences.py"), licences], check=True)
+
 a = Analysis(
     ["longstone_app.py"],
     pathex=["."],
     datas=[("longstone/gui/longstone.ico", "longstone/gui"), ("longstone/cylinder_table.npy", "longstone"), ("longstone/guide", "longstone/guide"), ("examples", "examples"),
-           ("README.md", "."), ("VALIDATION.md", "."), ("CHANGELOG.md", ".")],
+           (licences, "licences"), ("README.md", "."), ("VALIDATION.md", "."), ("CHANGELOG.md", ".")],
     hiddenimports=hidden,
+    # only for windows/test_installer.ps1, to rehearse an update; never set for the application people get
+    runtime_hooks=[os.environ["LONGSTONE_UPDATE_REHEARSAL"]] if os.environ.get("LONGSTONE_UPDATE_REHEARSAL") else [],
     excludes=["tkinter", "PyQt5", "PyQt6", "IPython", "notebook", "pytest"],
 )
 
@@ -92,8 +99,17 @@ if sys.platform == "win32":
             print(f"longstone.spec: FOREIGN DLL {src} -> {repl or 'kept (no replacement found)'}")
             if repl:
                 src = repl
+            elif os.environ.get("GITHUB_ACTIONS"):
+                sys.exit("A library from another program on this machine would be bundled; build with a clean PATH.")
         fixed.append((dest, src, kind))
     a.binaries = fixed
+
+# ---------------------------------------------------------------------------
+# Parts of Qt that Longstone does not use. The virtual keyboard is GPL only,
+# which would not suit an application released under MIT; the others are size.
+# ---------------------------------------------------------------------------
+UNUSED_QT = ("virtualkeyboard", "qt6qml", "qt6quick", "qt6pdf", "qpdf", "opengl32sw")
+a.binaries = [b for b in a.binaries if not any(u in os.path.basename(b[0]).lower() for u in UNUSED_QT)]
 
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Longstone", console=False,

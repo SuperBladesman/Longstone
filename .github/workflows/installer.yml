@@ -1,0 +1,90 @@
+name: Windows installer
+
+# Builds Longstone_<version>_Setup.exe, installs it, uses it, updates over it
+# and uninstalls it. When a release is published, the installer that passed is
+# added to that release, where people download it and Longstone's own
+# "Check for updates" finds it.
+on:
+  release:
+    types: [published]
+  pull_request:
+    paths:
+      - "windows/**"
+      - "longstone.spec"
+      - "longstone_app.py"
+      - "longstone/updates.py"
+      - "longstone/gui/**"
+      - "requirements.txt"
+      - "tools/collect_licences.py"
+      - ".github/workflows/installer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build, install, update and uninstall
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: The release's tag must match the version in the code
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test "$TAG" = "v$(python -c "import re; print(re.search(r'__version__ = \"([^\"]+)\"', open('longstone/__init__.py', encoding='utf-8').read())[1])")"
+      - name: Install the versions in requirements.txt and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller==6.22.3 pyinstaller-hooks-contrib==2026.11
+      - name: Build the application, and a second copy that rehearses an update
+        shell: pwsh
+        run: |
+          # a clean PATH, so that no other program's libraries are bundled
+          $py = Split-Path (Get-Command python).Source
+          $env:PATH = "$py;$py\Scripts;$env:SystemRoot\System32;$env:SystemRoot"
+          pyinstaller --noconfirm --clean --distpath dist --workpath build longstone.spec
+          if ($LASTEXITCODE) { exit 1 }
+          $env:LONGSTONE_UPDATE_REHEARSAL = "$PWD\windows\rehearse_update.py"
+          pyinstaller --noconfirm --clean --distpath rehearsal --workpath build_rehearsal longstone.spec
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --version=6.4.3 --no-progress -y; if ($LASTEXITCODE) { exit 1 } }
+          & $iscc "/DDistDir=$PWD\dist\Longstone" "/O$PWD\out" windows\Longstone_installer.iss
+          if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem out | Format-Table Name, Length
+          Get-FileHash out\*.exe -Algorithm SHA256 | Format-List
+      - name: Install it, use it, update over it, uninstall it
+        shell: pwsh
+        run: ./windows/test_installer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: out/*.exe
+          if-no-files-found: error
+
+  publish:
+    name: add the installer to the release
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: installer
+          path: out
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" out/*.exe --repo "$GITHUB_REPOSITORY"

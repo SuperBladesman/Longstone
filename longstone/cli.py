@@ -236,6 +236,9 @@ def build_parser():
     a.add_argument("--no-guided", action="store_true",
                    help="with a phase, do not fit missed lines at their calculated positions")
     common(a)
+
+    u = sub.add_parser("check-updates", help="ask GitHub whether there is a newer version")
+    u.add_argument("-o", "--output", help="also write the answer to this file")
     return p
 
 
@@ -256,6 +259,30 @@ def _safe_streams():
             pass
 
 
+def cmd_check_updates(args):
+    from . import updates
+    lines, code = [f"Longstone {__version__}, installed as: {updates.installed_as()}"], 0
+    try:
+        rel = updates.check()
+        if rel is None:
+            lines.append("GitHub lists no release of Longstone yet.")
+        elif updates.is_newer(rel):
+            lines.append(f"Longstone {rel.version} is available: {rel.page}")
+            if updates.installed_as() == "pip":
+                lines.append(f"To update: {updates.pip_command(rel)}")
+        else:
+            lines.append("This is the latest version.")
+    except updates.UpdateError as e:
+        lines.append(str(e))
+        code = 2
+    text = "\n".join(lines)
+    print(text)
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as f:
+            f.write(text + "\n")
+    return code
+
+
 def main(argv=None):
     _safe_streams()
     warnings.filterwarnings("ignore", category=UserWarning, module="uncertainties")
@@ -270,5 +297,7 @@ def main(argv=None):
         return cmd_calibrate(args)
     if args.cmd in ("analyse", "analyze"):
         return cmd_analyse(args)
+    if args.cmd == "check-updates":
+        return cmd_check_updates(args)
     build_parser().print_help()
     return 0
