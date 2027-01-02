@@ -39,6 +39,7 @@ Old code still works: `import volva` gives Longstone's own modules with a `Depre
 - Numbers and labels no longer sit under lines, legends or boxes in the comparison, instrument and Voigt Williamson–Hall plots, and the Halder–Wagner axis gives its power of ten in the label (#110).
 - **Scrolling the left panel no longer changes a setting** (#110). With the pointer over a number or a list, the mouse wheel stepped its value, so scrolling past *Radiation* or *Size reported as* could change it unseen. Völva had this fault too. The methods text and report always gave the settings actually used.
 - The fault plot's note no longer covers a point, and the key of its second panel names the size term and the crosses correctly (#110).
+- On Windows, the taskbar no longer shows a blank icon when Longstone starts just after being installed or updated: its shortcuts carry the same taskbar identity as the program, and the installer makes Windows refresh its icons (#113).
 - A ticked box is clearly ticked in the dark schemes (#110).
 - The citation that Longstone writes gives the year of its own release, not of Völva's first (#110).
 - The Analyse button's text in the light scheme was a little too faint (#110).

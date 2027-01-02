@@ -1526,19 +1526,22 @@ def _mark_running():
     create(None, False, "LongstoneIsRunning")
 
 
+TASKBAR_ID = "Sheffield.Longstone.1"            # as in windows/Longstone_installer.iss
+
+
 def main():
     warnings.filterwarnings("ignore", category=UserWarning, module="uncertainties")
+    if sys.platform == "win32":   # own taskbar icon rather than Python's; before there is any window
+        try:
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(TASKBAR_ID)
+        except Exception:
+            pass
     app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName("Longstone")
     app.setOrganizationName("UniversityOfSheffield")
     icon = os.path.join(os.path.dirname(os.path.abspath(__file__)), "longstone.ico")
     if os.path.isfile(icon):
         app.setWindowIcon(QIcon(icon))
-    if sys.platform == "win32":   # own taskbar icon rather than Python's
-        try:
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Sheffield.Longstone.1")
-        except Exception:
-            pass
     _mark_running()
     if getattr(sys, "frozen", False):
         updates.tidy()
