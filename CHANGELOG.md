@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- The Zenodo DOI of 1.0.0 is recorded in `longstone/citation.py`, `CITATION.cff` and the README (#3).
+
 ## 1.0.0: 2nd January 2027
 
 **Völva is now Longstone** (#100). This is the program that was Völva 4.3.2, under a new name; no calculation has changed, so results are the same. Version numbers start again at 1.0.0.
