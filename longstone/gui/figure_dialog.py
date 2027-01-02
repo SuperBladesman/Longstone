@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel
 
 from ..figures import FORMATS, SPECS
+from .panels import guard_wheel
 
 
 class FigureDialog(QDialog):
@@ -41,6 +42,7 @@ class FigureDialog(QDialog):
         b.rejected.connect(self.reject)
         f.addRow(b)
         self.setMinimumWidth(460)
+        guard_wheel(self)
         self._describe()
 
     def _describe(self):

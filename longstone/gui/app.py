@@ -39,7 +39,7 @@ from ..methods import ASSUMPTIONS, _bound  # noqa: E402
 from ..citation import citation  # noqa: E402
 from ..report import methods_text, text_report, write_bundle  # noqa: E402
 from ..typeset import hm, rich  # noqa: E402
-from .panels import ElidedLabel, GuidePane, RichCombo, RichHeader, radiation_text, short_verdict, soft, verdict_tip, PhasesDialog, ResultsView, StepCard, label  # noqa: E402
+from .panels import guard_wheel, ElidedLabel, GuidePane, RichCombo, RichHeader, radiation_text, short_verdict, soft, verdict_tip, PhasesDialog, ResultsView, StepCard, label  # noqa: E402
 from .theme import LEVEL_TEXT, THEME_NAMES, THEMES, chip_style, palette, stylesheet  # noqa: E402
 
 A = ASSUMPTIONS
@@ -59,7 +59,7 @@ TAB_TIPS = {
                "(obs − calc) / σ: almost all noise lies within the ±3σ lines, and a misfit stands out of them",
     "Peak": "One reflection at a time, with its fit and its residuals in σ. Alt+← and Alt+→ step through them; "
             "so does moving through the peak table",
-    "Gallery": "Every fitted reflection at a glance",
+    "Gallery": "Every fitted reflection at a glance. Click one to open it under Peak",
     "Instrument": "The instrument profile from the standard: width, shape and the sample/instrument breadth ratio",
     "Size by reflection": f"Scherrer sizes (assumes {A['scherrer']}) and single-line Voigt sizes and strains "
                           f"(assumes {A['single_line']}) for each reflection",
@@ -140,6 +140,48 @@ class PlotTab(QWidget):
             plots._empty(self.fig, f"Plot error: {e}")
         self._drawn = [(a.get_xlim(), a.get_ylim()) for a in self.fig.axes]
         self.canvas.draw_idle()
+
+
+class PeakPicker:
+    """Makes each small plot of the gallery a button: it is tinted under the pointer, and a click opens that peak."""
+
+    TINT = "#E4ECF7"
+
+    def __init__(self, tab, chosen):
+        self.tab, self.chosen, self.over = tab, chosen, None
+        tab.canvas.mpl_connect("motion_notify_event", self._move)
+        tab.canvas.mpl_connect("figure_leave_event", lambda _e: self._tint(None))
+        tab.canvas.mpl_connect("button_press_event", self._press)
+
+    def _at(self, event):
+        """Which plot is under the pointer, its title and numbers included; None while zooming or panning."""
+        if str(self.tab.toolbar.mode):
+            return None
+        for i, ax in enumerate(self.tab.fig.axes):
+            b = ax.bbox
+            if ax.lines and b.x0 - 6 <= event.x <= b.x1 + 6 and b.y0 - 16 <= event.y <= b.y1 + 16:
+                return i
+        return None
+
+    def _tint(self, i):
+        if i == self.over:
+            return
+        self.over = i
+        for k, ax in enumerate(self.tab.fig.axes):
+            ax.set_facecolor(self.TINT if k == i else "white")
+        self.tab.canvas.draw_idle()
+
+    def _move(self, event):
+        i = self._at(event)
+        self._tint(i)
+        if not str(self.tab.toolbar.mode):
+            self.tab.canvas.setCursor(Qt.PointingHandCursor if i is not None else Qt.ArrowCursor)
+
+    def _press(self, event):
+        i = self._at(event)
+        if i is not None and event.button == 1:
+            self._tint(None)
+            self.chosen(i)
 
 
 # ---------------------------------------------------------------------------
@@ -439,6 +481,7 @@ class MainWindow(QMainWindow):
         bv.addWidget(self.progress)
         rv.addWidget(bar)
         self.rail, self.rail_content = rail, left
+        guard_wheel(rail)
         split.addWidget(rail)
 
         # ---------------- main area: title, verdict strip and the tabs
@@ -493,9 +536,8 @@ class MainWindow(QMainWindow):
             self.views[name] = self.plot_tabs[name] = t
             group.addTab(t, text or name)
 
-        add("Pattern", lambda fg: plots.plot_pattern(fg, self.result, **self._resid_args()) if self.result else
-            (plots.plot_raw(fg, self.pattern) if self.pattern else plots._empty(fg, "Open a pattern")),
-            group=self.group_pattern, text="Whole pattern")
+        add("Gallery", lambda fg: plots.plot_gallery(fg, self.result), group=self.group_pattern)
+        PeakPicker(self.plot_tabs["Gallery"], lambda i: self._step_peak(i - self.peak_index, show=True))
         nav = QWidget()
         nl = QHBoxLayout(nav)
         nl.setContentsMargins(0, 0, 0, 0)
@@ -512,7 +554,9 @@ class MainWindow(QMainWindow):
             nl.addWidget(w)
         add("Peak", lambda fg: plots.plot_peak(fg, self.result, self.peak_index, **self._resid_args()), extra=nav,
             group=self.group_pattern)
-        add("Gallery", lambda fg: plots.plot_gallery(fg, self.result), group=self.group_pattern)
+        add("Pattern", lambda fg: plots.plot_pattern(fg, self.result, **self._resid_args()) if self.result else
+            (plots.plot_raw(fg, self.pattern) if self.pattern else plots._empty(fg, "Open a pattern")),
+            group=self.group_pattern, text="Whole pattern")
         add("Faults", lambda fg: plots.plot_faults(fg, self.result))
         add("Instrument", lambda fg: plots.plot_instrument(fg, self.profile, self.result))
         m = self.group_methods
@@ -537,6 +581,7 @@ class MainWindow(QMainWindow):
         for g in (self.group_pattern, self.group_methods, self.group_record):
             self.tabs.setTabToolTip(self.tabs.indexOf(g), g.tip)
             g.currentChanged.connect(self._tab_changed)
+        self.group_pattern.setCurrentWidget(self.views["Pattern"])        # the gallery, once there are peaks to show
         self.tabs.setCurrentWidget(self.results_view)
         self.tabs.currentChanged.connect(self._tab_changed)
         self.btn_open_results.setVisible(self.current_view() != "Results")
@@ -746,6 +791,7 @@ class MainWindow(QMainWindow):
         self._rerun_timer.stop()
         self._rerun_pending = False
         self.pattern, self.result, self.peak_index = None, None, 0
+        self.group_pattern.setCurrentWidget(self.views["Pattern"])
         self.phases, self.ranges, self.range_reasons = [], [], []
         self.peak_choices = []
         self.stacking, self.stacking_breadth = "none", "total"
@@ -798,6 +844,7 @@ class MainWindow(QMainWindow):
         self._rerun_pending = False
         p = self.pattern
         self.result = None
+        self.group_pattern.setCurrentWidget(self.views["Pattern"])
         self.peak_choices = []          # choices belong to the pattern they were made on
         txt = f"{p.name}\n{len(p.two_theta)} points, {p.two_theta.min():.2f}–{p.two_theta.max():.2f}°, step {p.step:.4f}°"
         if p.wavelength:
@@ -908,6 +955,7 @@ class MainWindow(QMainWindow):
         self.profile_path = ""
         if self.result is not None:
             self.result = None
+            self.group_pattern.setCurrentWidget(self.views["Pattern"])
         self._show_profile()
         self._refresh_all()
         self.show_view("Instrument")
@@ -938,6 +986,7 @@ class MainWindow(QMainWindow):
         self.qs.setValue("last_profile", fp)
         self.log(f"Instrument profile loaded: {fp}\n{self.profile.summary()}")
         self.result = None
+        self.group_pattern.setCurrentWidget(self.views["Pattern"])
         self._show_profile()
         self._refresh_all()
         self.statusBar().showMessage(self._profile_status(fp, "Loaded instrument profile"))
@@ -1006,7 +1055,10 @@ class MainWindow(QMainWindow):
         self._start(run_analysis, self._analysed, self.pattern, self.profile, s)
 
     def _analysed(self, res):
+        first = self.result is None
         self.result = res
+        if first and res.peaks:                       # a later run keeps the view being used
+            self.group_pattern.setCurrentWidget(self.views["Gallery"])
         self.peak_choices = [dict(c) for c in res.settings.peak_choices]
         self.peak_index = 0
         self.log("\n".join(res.log))

@@ -167,6 +167,8 @@ QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover {{ backgr
 QAbstractSpinBox::up-arrow {{ image: url("{up}"); width: 10px; height: 8px; }}
 QAbstractSpinBox::down-arrow {{ image: url("{down}"); width: 10px; height: 8px; }}
 QAbstractSpinBox::up-arrow:disabled, QAbstractSpinBox::down-arrow:disabled {{ image: none; }}
+QComboBox::drop-down {{ subcontrol-origin: border; subcontrol-position: center right; width: 16px; border: none; }}
+QComboBox::down-arrow {{ image: url("{down}"); width: 10px; height: 8px; }}
 QComboBox QAbstractItemView {{ background: {t['band']}; color: {t['text']}; selection-background-color: {t['selection']}; }}
 QPushButton {{ background: transparent; color: {t['text']}; border: 1px solid {t['rule']}; border-radius: 8px;
                padding: 6px 12px; min-height: 22px; }}

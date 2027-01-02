@@ -424,6 +424,8 @@ def to_print(fig, spec: Spec, letters: bool = True) -> None:
     axes = [a for a in fig.axes if a.get_visible()]
     for ax in axes:
         ax.grid(False)
+        if hasattr(ax, "without_note"):
+            ax.set_ylim(ax.without_note)
         if letters:
             ax.set_title("", loc="left")
         else:

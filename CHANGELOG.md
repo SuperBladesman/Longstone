@@ -27,8 +27,9 @@ Old code still works: `import volva` gives Longstone's own modules with a `Depre
 - The README has a photo of Longstone Edge, by Jonathan Clitheroe (CC BY-SA 2.0) (#104).
 - The Zenodo DOI of 4.3.2 is recorded in `longstone/citation.py`, `CITATION.cff` and the README (#94).
 - The app icon is redrawn in claret, white and sky blue, the colours the author's tools now share, with the smallest sizes drawn separately so that they stay legible (#98).
-- The fifteen tabs are now seven (#108): *Reflections*, *Results* (the one that opens), *Pattern*, *Methods*, *Faults*, *Instrument* and *Record*. *Pattern* holds the whole pattern, the single peak and the gallery; *Methods* opens on the comparison of all six methods, with each method's own plot beside it; *Record* holds the report and the log.
+- The fifteen tabs are now seven (#108): *Reflections*, *Results* (the one that opens), *Pattern*, *Methods*, *Faults*, *Instrument* and *Record*. *Pattern* holds the gallery of fits, which it opens on after an analysis, the single peak and the whole pattern; *Methods* opens on the comparison of all six methods, with each method's own plot beside it; *Record* holds the report and the log.
 
+- Clicking a fit in the gallery opens it under *Peak* (#110).
 - Exported figures are in a `figures` folder (#110), and the Monshi–Scherrer plot is now among them.
 - In the plots, the Lorentzian and Gaussian series of the Voigt Williamson–Hall plot are dark blue and olive; dark red is kept for fitted lines and limits (#110).
 - matplotlib 3.6 or later is needed (#110; it was 3.5).
@@ -36,6 +37,8 @@ Old code still works: `import volva` gives Longstone's own modules with a `Depre
 ### Fixed
 - In exported patterns, two fits whose ranges overlap were both drawn across the overlap, which left stray lines; the one with the nearer reflection is now drawn (#110).
 - Numbers and labels no longer sit under lines, legends or boxes in the comparison, instrument and Voigt Williamson–Hall plots, and the Halder–Wagner axis gives its power of ten in the label (#110).
+- **Scrolling the left panel no longer changes a setting** (#110). With the pointer over a number or a list, the mouse wheel stepped its value, so scrolling past *Radiation* or *Size reported as* could change it unseen. Völva had this fault too. The methods text and report always gave the settings actually used.
+- The fault plot's note no longer covers a point, and the key of its second panel names the size term and the crosses correctly (#110).
 - A ticked box is clearly ticked in the dark schemes (#110).
 - The citation that Longstone writes gives the year of its own release, not of Völva's first (#110).
 - The Analyse button's text in the light scheme was a little too faint (#110).

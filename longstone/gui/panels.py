@@ -11,9 +11,9 @@ import re
 from typing import List, Optional
 
 import numpy as np
-from PySide6.QtCore import QSize, Qt, QUrl, Signal
+from PySide6.QtCore import QEvent, QObject, QSize, Qt, QUrl, Signal
 from PySide6.QtGui import QImage, QPalette, QTextDocument
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
+from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QButtonGroup, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
                                QFileDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QPushButton, QRadioButton, QScrollArea, QSizePolicy,
                                QStyle, QStyledItemDelegate, QStyleOptionComboBox, QStyleOptionHeader,
@@ -199,6 +199,28 @@ class GuidePane(QWidget):
 
     def source_anchor(self) -> str:
         return self.view.source().fragment()
+
+
+class WheelGuard(QObject):
+    """Keeps the mouse wheel from changing a setting. Qt lets the wheel step a number or a list under the pointer, so
+    scrolling past one would change it unseen (the radiation, say). Here the wheel scrolls the panel instead."""
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Wheel:
+            area = obj.parentWidget()
+            while area is not None and not isinstance(area, QScrollArea):
+                area = area.parentWidget()
+            if area is not None:
+                QApplication.sendEvent(area.verticalScrollBar(), event)
+            return True
+        return False
+
+
+def guard_wheel(parent: QWidget) -> None:
+    """Guard every number box and list inside a widget."""
+    guard = WheelGuard(parent)
+    for w in parent.findChildren(QComboBox) + parent.findChildren(QAbstractSpinBox):
+        w.installEventFilter(guard)
 
 
 class RichCombo(QComboBox):
@@ -510,6 +532,8 @@ class PhasesDialog(QDialog):
         self._refresh()
 
     # ---- phases
+        guard_wheel(self)
+
     def _describe(self, spec) -> str:
         """One line of HTML for the list: name, space group typeset, cell and source."""
         ph = phase_from_spec(spec)

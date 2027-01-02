@@ -90,6 +90,68 @@ with tempfile.TemporaryDirectory() as tmp:
     w.save_figure()
     assert "Could not save" in said[-1]
 figure_dialog.FigureDialog.exec, QFileDialog.getSaveFileName, QMessageBox.warning, QMessageBox.information = _keep
+# Pattern opens on the gallery after an analysis, and a click there opens that peak
+from PySide6.QtTest import QTest
+from PySide6.QtCore import QPoint
+w.show_view("Gallery"); app.processEvents()
+gal = w.plot_tabs["Gallery"]
+gal.canvas.draw()
+assert len(gal.fig.axes) == len(w.result.peaks) > 4
+
+
+def _gallery_point(k, above=0):
+    b, ratio = gal.fig.axes[k].bbox, gal.canvas.device_pixel_ratio
+    return QPoint(int((b.x0 + b.x1) / 2 / ratio), int((gal.fig.bbox.height - (b.y1 + above if above else (b.y0 + b.y1) / 2)) / ratio))
+
+
+QTest.mouseMove(gal.canvas, _gallery_point(3)); app.processEvents()
+assert gal.canvas.cursor().shape() == Qt.PointingHandCursor
+assert [ax.get_facecolor()[0] < 1 for ax in gal.fig.axes].index(True) == 3
+QTest.mouseClick(gal.canvas, Qt.LeftButton, Qt.NoModifier, _gallery_point(3)); app.processEvents()
+assert w.current_view() == "Peak" and w.peak_index == 3 and w.table.currentRow() == 3
+w.show_view("Gallery"); app.processEvents()
+QTest.mouseClick(gal.canvas, Qt.LeftButton, Qt.NoModifier, _gallery_point(0, above=6)); app.processEvents()      # its title
+assert w.current_view() == "Peak" and w.peak_index == 0
+w.show_view("Gallery"); gal.toolbar.zoom()
+QTest.mouseClick(gal.canvas, Qt.LeftButton, Qt.NoModifier, _gallery_point(2)); app.processEvents()
+assert w.current_view() == "Gallery", "a click while zooming is not a choice"
+gal.toolbar.zoom()
+
+# the wheel scrolls the panel and never changes a setting, in the rail or in a dialog
+from PySide6.QtCore import QPoint, QPointF
+from PySide6.QtGui import QWheelEvent
+from PySide6.QtWidgets import QAbstractSpinBox, QComboBox
+from longstone.gui.panels import PhasesDialog
+
+
+def _wheel_over_settings(parent):
+    n = 0
+    for c in parent.findChildren(QComboBox) + parent.findChildren(QAbstractSpinBox):
+        was = c.currentText() if isinstance(c, QComboBox) else c.text()
+        c.setFocus()
+        at = QPointF(c.rect().center())
+        for step in (-120, -120, 120):
+            app.sendEvent(c, QWheelEvent(at, QPointF(c.mapToGlobal(at)), QPoint(), QPoint(0, step), Qt.NoButton,
+                                         Qt.NoModifier, Qt.NoScrollPhase, False))
+        assert was == (c.currentText() if isinstance(c, QComboBox) else c.text()), f"the wheel changed {was}"
+        n += 1
+    return n
+
+
+assert _wheel_over_settings(w.rail) >= 10
+_size = w.size()
+w.showNormal(); w.resize(1200, 600); app.processEvents()
+bar = w.rail_scroll.verticalScrollBar()
+bar.setValue(0)
+at = QPointF(w.cmb_wl.rect().center())
+app.sendEvent(w.cmb_wl, QWheelEvent(at, QPointF(w.cmb_wl.mapToGlobal(at)), QPoint(), QPoint(0, -120), Qt.NoButton,
+                                    Qt.NoModifier, Qt.NoScrollPhase, False))
+assert bar.maximum() == 0 or bar.value() > 0, "the wheel over a setting did not scroll the panel"
+assert bar.maximum() > 0
+w.resize(_size)
+_d = PhasesDialog([], [], {}, "auto", "total", parent=w)
+assert _wheel_over_settings(_d) >= 1
+_wheel_over_settings(figure_dialog.FigureDialog("Pattern", "nature", w))
 theme = w.theme
 for name in THEMES:
     w.act_themes[name].trigger(); app.processEvents()

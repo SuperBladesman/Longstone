@@ -672,17 +672,19 @@ def plot_faults(fig, res, single=False):
                             alpha=0.15, lw=0)
         ph = np.linspace(0, 90, 181)
         ax2.plot(ph, 1000 * st.size_term(ph), color=INK, lw=1,
-                 label=f"size term ({st.shape})" + (" + strain at each line" if st.strain_in_fit else ""))
+                 label=f"size term ({st.shape})")
         if st.strain_in_fit:
             fit = [r for r in st.lines if r.in_fit and np.isfinite(r.model_size)]
             ax2.plot([r.phi_deg for r in fit], [1000 * r.model_size for r in fit], "x", color=INK, ms=5,
-                     label="fault-free model at each line")
+                     label="size and strain at each line")
     ax.axhline(0, color=INK, lw=0.5)
     ax.set_xlim(0, 1.02)
     _style(ax, r"$F = |l|\,/\,(c\,d^*)$", mt("Excess Lorentzian breadth / 10⁻³ nm⁻¹"), "Fault plot")
-    _note(ax, "Faulting puts the affected lines on a line through the origin;\nopen symbols are not in the fit"
-          + ("; the cross-strain\nterm s X is taken off each excess" if getattr(st, "cross_in_fit", False) else ""),
-          loc="upper left")
+    note = ("Faulting puts the affected lines on a line through the origin;\nopen symbols are not in the fit"
+            + ("; the cross-strain\nterm s X is taken off each excess" if getattr(st, "cross_in_fit", False) else ""))
+    ax.without_note = lo, hi = ax.get_ylim()     # the note goes above the points; print has no note
+    ax.set_ylim(lo, lo + (hi - lo) * _headroom(ax, note.count("\n") + 2, 8, 0.9))
+    _note(ax, note, loc="upper left")
     ax.legend(frameon=False, fontsize=7, loc="center left", bbox_to_anchor=(1.07, 0.5))   # clear of the 00l lines at F = 1
     ax2.set_ylim(bottom=0)
     _style(ax2, r"φ, angle between $d^*$ and $c^*$ / °", (r"$\beta^*$" if st.breadth.startswith("total") else r"$\beta^*_\mathrm{L}$") + r" / $10^{-3}$ nm$^{-1}$", f"{st.phase}: {st.model} stacking")
