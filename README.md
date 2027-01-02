@@ -187,7 +187,7 @@ The window has the four steps of an analysis down its left side, numbered, with 
 8. **Edit ▸ Copy methods text** (Ctrl+Shift+C) copies a Methods paragraph describing the analysis as run, with the version, DOI and citation.
 9. **File ▸ Export results** writes a report, CSV tables, journal-ready figures with their draft legends and data, the methods text and a session file (see [Outputs](#outputs)).
 
-***View ▸ Colour scheme*** changes the window: dark blue (the default), dark grey, dark purple, high contrast, light or cream, or claret or sky blue to match the icon. Plots stay on white in all of them, as they will be published.
+***View ▸ Colour scheme*** changes the window: dark blue (the default), dark grey, dark purple, high contrast, light or cream, or *The Field* (claret) or *Cossham* (sky blue) to match the icon. Plots stay on white in all of them, as they will be published.
 
 ## Indexing
 

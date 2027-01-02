@@ -78,7 +78,7 @@ THEMES = {"dark": DARK, "slate": SLATE, "plum": PLUM, "claret": CLARET, "contras
           "cream": CREAM, "sky": SKY}
 THEME_NAMES = {"dark": "&Dark blue (oslo)", "slate": "Dark &grey (grayC)", "plum": "Dark &purple (tokyo)",
                "contrast": "&High contrast", "light": "&Light (oslo)", "cream": "&Cream (lajolla)",
-               "claret": "Cla&ret (the icon's colours)", "sky": "&Sky blue (the icon's colours)"}
+               "claret": "The &Field (claret)", "sky": "C&ossham (sky blue)"}
 # text colours of the finding levels on each page colour (each at least 4.5:1)
 _ON_DARK = {"critical": "#FDAFA7", "warning": "#E3C16F", "info": "#9DB6E0", "ok": "#7CC6B8"}
 _ON_PALE = {"critical": "#7C1B06", "warning": "#7A5A00", "info": "#1F4E79", "ok": "#185562"}
