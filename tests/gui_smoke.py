@@ -92,7 +92,8 @@ with tempfile.TemporaryDirectory() as tmp:
 figure_dialog.FigureDialog.exec, QFileDialog.getSaveFileName, QMessageBox.warning, QMessageBox.information = _keep
 # Pattern opens on the gallery after an analysis, and a click there opens that peak
 from PySide6.QtTest import QTest
-from PySide6.QtCore import QPoint
+from PySide6.QtCore import QEvent, QPoint, QPointF
+from PySide6.QtGui import QMouseEvent
 w.show_view("Gallery"); app.processEvents()
 gal = w.plot_tabs["Gallery"]
 gal.canvas.draw()
@@ -104,7 +105,9 @@ def _gallery_point(k, above=0):
     return QPoint(int((b.x0 + b.x1) / 2 / ratio), int((gal.fig.bbox.height - (b.y1 + above if above else (b.y0 + b.y1) / 2)) / ratio))
 
 
-QTest.mouseMove(gal.canvas, _gallery_point(3)); app.processEvents()
+_at3 = QPointF(_gallery_point(3))                # sent to the plot itself: QTest would move the computer's own pointer
+app.sendEvent(gal.canvas, QMouseEvent(QEvent.MouseMove, _at3, QPointF(gal.canvas.mapToGlobal(_at3)), Qt.NoButton,
+                                      Qt.NoButton, Qt.NoModifier))
 assert gal.canvas.cursor().shape() == Qt.PointingHandCursor
 assert [ax.get_facecolor()[0] < 1 for ax in gal.fig.axes].index(True) == 3
 QTest.mouseClick(gal.canvas, Qt.LeftButton, Qt.NoModifier, _gallery_point(3)); app.processEvents()
