@@ -11,9 +11,9 @@ import re
 from typing import List, Optional
 
 import numpy as np
-from PySide6.QtCore import QSize, Qt, QUrl, Signal
+from PySide6.QtCore import QEvent, QObject, QSize, Qt, QUrl, Signal
 from PySide6.QtGui import QImage, QPalette, QTextDocument
-from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
+from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QButtonGroup, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox,
                                QFileDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
                                QListWidget, QListWidgetItem, QPushButton, QRadioButton, QScrollArea, QSizePolicy,
                                QStyle, QStyledItemDelegate, QStyleOptionComboBox, QStyleOptionHeader,
@@ -31,7 +31,7 @@ from ..typeset import hm, rich
 from ..wording import count
 from ..faults import CONTROL_TEXT, projection_text, unaffected_text
 from ..stacking import stacking_kind
-from .theme import THEMES, chip_style
+from .theme import LEVEL_TEXT, THEMES, chip_style
 
 
 # ------------------------------------------------------------------ small pieces
@@ -201,6 +201,28 @@ class GuidePane(QWidget):
         return self.view.source().fragment()
 
 
+class WheelGuard(QObject):
+    """Keeps the mouse wheel from changing a setting. Qt lets the wheel step a number or a list under the pointer, so
+    scrolling past one would change it unseen (the radiation, say). Here the wheel scrolls the panel instead."""
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Wheel:
+            area = obj.parentWidget()
+            while area is not None and not isinstance(area, QScrollArea):
+                area = area.parentWidget()
+            if area is not None:
+                QApplication.sendEvent(area.verticalScrollBar(), event)
+            return True
+        return False
+
+
+def guard_wheel(parent: QWidget) -> None:
+    """Guard every number box and list inside a widget."""
+    guard = WheelGuard(parent)
+    for w in parent.findChildren(QComboBox) + parent.findChildren(QAbstractSpinBox):
+        w.installEventFilter(guard)
+
+
 class RichCombo(QComboBox):
     """A combo box that shows its items as rich text (L<sub>vol</sub>, LaB<sub>6</sub>, Cu Kα) while keeping the
     plain item text as its value, which settings, files and scripts use (#74)."""
@@ -339,7 +361,8 @@ class StepCard(QFrame):
 
     def set_status(self, text: str, ok: Optional[bool] = True, theme: str = "dark"):
         t = THEMES[theme]
-        col = t["pass_bg"] if ok else (t["flag_bg"] if ok is False else t["divider"])
+        level = LEVEL_TEXT[theme]                  # a dot is read against the card, so it takes the text colours
+        col = level["ok"] if ok else (level["warning"] if ok is False else t["rule"])
         self.status.setText(f"<span style='color:{col}'>●</span> {html.escape(text)}" if text else "")
 
     def add(self, w):
@@ -509,6 +532,8 @@ class PhasesDialog(QDialog):
         self._refresh()
 
     # ---- phases
+        guard_wheel(self)
+
     def _describe(self, spec) -> str:
         """One line of HTML for the list: name, space group typeset, cell and source."""
         ph = phase_from_spec(spec)

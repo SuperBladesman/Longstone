@@ -2,7 +2,7 @@
 
     python tools/bump_version.py 4.1.3 2026-12-14
 
-Updates pyproject.toml, longstone/__init__.py, CITATION.cff (version and
+Updates pyproject.toml, longstone/__init__.py, longstone/citation.py (the year), CITATION.cff (version and
 date-released), .zenodo.json, the Windows installer script and build script,
 and the README; then dates the "Unreleased" section of CHANGELOG.md.
 tests/test_release.py checks that they agree.
@@ -38,6 +38,7 @@ def main(version, date):
     sub("pyproject.toml", r'^version = "[^"]+"', f'version = "{version}"')
     sub("longstone/__init__.py", r'^__version__ = "[^"]+"', f'__version__ = "{version}"')
     sub("CITATION.cff", r"^version: [^\r\n]+", f"version: {version}")
+    sub("longstone/citation.py", r"^RELEASE_YEAR = \d{4}", f"RELEASE_YEAR = {date[:4]}")
     cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
     if re.search(r"^date-released:", cff, re.M):
         sub("CITATION.cff", r"^date-released: [^\r\n]+", f"date-released: {date}")

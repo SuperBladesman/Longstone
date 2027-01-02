@@ -86,6 +86,6 @@ Exported pattern figures use the conventional difference curve, obs − calc in 
 
 ## In Longstone
 
-The *Pattern ▸ Peak* tab shows one reflection at a time: the data, the group's fit, the Kα<sub>1</sub> and Kα<sub>2</sub> components, the residuals and the numbers for that peak. Step through the peaks with ◀ ▶ or Alt+← and Alt+→. The *Pattern ▸ Gallery* tab shows every fit at once, which is the quickest way to spot a bad one. Untick a doubtful peak in the *Reflections* tab and the results update; your choice is kept when you press **Analyse** again.
+The *Pattern ▸ Peak* tab shows one reflection at a time: the data, the group's fit, the Kα<sub>1</sub> and Kα<sub>2</sub> components, the residuals and the numbers for that peak. Step through the peaks with ◀ ▶ or Alt+← and Alt+→. The *Pattern ▸ Gallery* tab, which *Pattern* opens on once you have pressed **Analyse**, shows every fit at once. It is the quickest way to spot a bad one: click it to open it under *Peak*. Untick a doubtful peak in the *Reflections* tab and the results update; your choice is kept when you press **Analyse** again.
 
 The log lists every fit with its FWHM, *η*, *R*<sup>2</sup> and the reason for any rejection.
