@@ -32,6 +32,9 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.25530481
     description: "Völva 4.3.2"
+  - type: doi
+    value: 10.5281/zenodo.25899023
+    description: "Longstone 1.0.0"
 abstract: >-
   Longstone measures crystallite size and microstrain from powder X-ray
   diffraction line broadening. It fits each reflection as a pseudo-Voigt

@@ -435,7 +435,7 @@ The changelog says whether results change, whichever number goes up. [CHANGELOG.
 
 ## Citing Longstone
 
-Please cite the version you used (`longstone-cli --version`). Each tagged release is archived on Zenodo with its own DOI; the last as Völva, 4.3.2, is [10.5281/zenodo.25530481](https://doi.org/10.5281/zenodo.25530481). Cite a version by the name it had, so 4.3.2 and earlier as Völva. To cite Longstone without a version, use the DOI for all versions, [10.5281/zenodo.24293731](https://doi.org/10.5281/zenodo.24293731), which always resolves to the latest. [CITATION.cff](CITATION.cff) lists every release's DOI in machine-readable form, and GitHub's "Cite this repository" button reads it.
+Please cite the version you used (`longstone-cli --version`). Each tagged release is archived on Zenodo with its own DOI: 1.0.0 is [10.5281/zenodo.25899023](https://doi.org/10.5281/zenodo.25899023), and the last as Völva, 4.3.2, is [10.5281/zenodo.25530481](https://doi.org/10.5281/zenodo.25530481). Cite a version by the name it had, so 4.3.2 and earlier as Völva. To cite Longstone without a version, use the DOI for all versions, [10.5281/zenodo.24293731](https://doi.org/10.5281/zenodo.24293731), which always resolves to the latest. [CITATION.cff](CITATION.cff) lists every release's DOI in machine-readable form, and GitHub's "Cite this repository" button reads it.
 
 ## Contributing
 
