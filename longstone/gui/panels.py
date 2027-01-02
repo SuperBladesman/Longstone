@@ -31,7 +31,7 @@ from ..typeset import hm, rich
 from ..wording import count
 from ..faults import CONTROL_TEXT, projection_text, unaffected_text
 from ..stacking import stacking_kind
-from .theme import THEMES, chip_style
+from .theme import LEVEL_TEXT, THEMES, chip_style
 
 
 # ------------------------------------------------------------------ small pieces
@@ -339,7 +339,8 @@ class StepCard(QFrame):
 
     def set_status(self, text: str, ok: Optional[bool] = True, theme: str = "dark"):
         t = THEMES[theme]
-        col = t["pass_bg"] if ok else (t["flag_bg"] if ok is False else t["divider"])
+        level = LEVEL_TEXT[theme]                  # a dot is read against the card, so it takes the text colours
+        col = level["ok"] if ok else (level["warning"] if ok is False else t["rule"])
         self.status.setText(f"<span style='color:{col}'>●</span> {html.escape(text)}" if text else "")
 
     def add(self, w):

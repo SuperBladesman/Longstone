@@ -16,7 +16,7 @@ TITLE = "Longstone (formerly Völva): crystallite size and microstrain from powd
 VOLVA_TITLE = "Völva: crystallite size and microstrain from powder X-ray diffraction line broadening"
 AUTHOR = "Reeves-McLaren, N."
 CONCEPT_DOI = "10.5281/zenodo.24293731"   # all versions
-FIRST_RELEASE_YEAR = 2026
+RELEASE_YEAR = 2027                       # of the version in hand; tools/bump_version.py sets it
 
 # version -> (Zenodo DOI of that release, year of release). The software was called Völva up to
 # 4.3.2; Longstone starts again at 1.0.0. A paper cites the name its version had.
@@ -43,7 +43,7 @@ def doi_for(version: str = __version__) -> Tuple[str, int, bool]:
     if version in VERSION_DOIS:
         doi, year = VERSION_DOIS[version]
         return doi, year, True
-    return CONCEPT_DOI, FIRST_RELEASE_YEAR, False
+    return CONCEPT_DOI, RELEASE_YEAR, False
 
 
 def citation(version: str = __version__) -> str:

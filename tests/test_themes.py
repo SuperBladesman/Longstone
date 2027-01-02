@@ -24,3 +24,33 @@ def test_contrast(name):
     for c in LEVEL_TEXT[name].values():
         assert _contrast(c, t["page"]) >= 4.5 and _contrast(c, t["card"]) >= 4.5
     assert "{" in stylesheet(name)
+
+
+@pytest.mark.parametrize("name", list(THEMES))
+def test_a_tick_shows(name):
+    """A ticked box differs plainly from an empty one in every scheme."""
+    import numpy as np
+    from PySide6.QtWidgets import QApplication, QCheckBox, QStyle, QStyleOptionButton
+
+    from longstone.gui.theme import palette
+    app = QApplication.instance() or QApplication([])
+    app.setStyle("Fusion")
+    app.setPalette(palette(name))
+    app.setStyleSheet(stylesheet(name))
+    shots = []
+    for on in (False, True):
+        b = QCheckBox("x")
+        b.setChecked(on)
+        b.show()
+        app.processEvents()
+        o = QStyleOptionButton()
+        b.initStyleOption(o)
+        r = b.style().subElementRect(QStyle.SE_CheckBoxIndicator, o, b)
+        im = b.grab().toImage().copy(r)
+        shots.append(np.array([[im.pixelColor(x, y).lightnessF() for x in range(im.width())] for y in range(im.height())]))
+        b.close()
+    app.setStyleSheet("")
+    assert np.abs(shots[0] - shots[1]).max() > 0.4
+    from PySide6.QtGui import QColor
+    edge = shots[0][shots[0].shape[0] // 2]                       # across the middle of the empty box
+    assert np.abs(edge - QColor(THEMES[name]["card"]).lightnessF()).max() > 0.15, "the empty box has no outline"

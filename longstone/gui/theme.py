@@ -2,7 +2,7 @@
 Colours and the Qt style sheet for the desktop app (4.2).
 
 The app chrome uses tokens of Crameri's Scientific colour maps: dark blue by default, with five others under
-View > Colour scheme; plots stay on white in the white-safe batlowS colours (longstone/plots.py), so that figures
+View > Colour scheme, and two more in the icon's claret and sky blue; plots stay on white in the white-safe batlowS colours (longstone/plots.py), so that figures
 export as they are seen. Text colours reach 4.5:1 against their backgrounds.
 
 Crameri, F. (2018). Scientific colour maps. Zenodo. https://doi.org/10.5281/zenodo.1243862
@@ -58,13 +58,31 @@ CONTRAST = dict(                                # black and white, with lajolla'
     pass_bg="#003B47", pass_fg="#FFFFFF", flag_bg="#F9E384", flag_fg="#000000", fail_bg="#7C1B06", fail_fg="#FFFFFF",
     info_bg="#131313",
 )
-THEMES = {"dark": DARK, "slate": SLATE, "plum": PLUM, "contrast": CONTRAST, "light": LIGHT, "cream": CREAM}
+# The icon's own colours, claret #891A45 and sky blue #97CCF6. A claret window would hide a dark red verdict, so a
+# failed one is pale with dark text there.
+CLARET = dict(
+    page="#2A0815", band="#3A0D1F", card="#3A0D1F", rule="#8C4671", divider="#55182F",
+    text="#FFFFFF", body="#F0DDE4", label="#DDBDC9", quiet="#C9B3D6",
+    accent="#97CCF6", accent_hover="#C4E3FB", on_accent="#2A0815", input="#2A0815", selection="#891A45",
+    pass_bg="#7CC6B8", pass_fg="#2A0815", flag_bg="#E3C16F", flag_fg="#2A0815", fail_bg="#FDAFA7", fail_fg="#4A0A08",
+    info_bg="#4A1228",
+)
+SKY = dict(
+    page="#EAF5FE", band="#CFE7FA", card="#F7FBFF", rule="#8DB6D6", divider="#C3DDF1",
+    text="#2A0815", body="#3D1A28", label="#5A3A49", quiet="#7A1B40",
+    accent="#891A45", accent_hover="#6B1235", on_accent="#FFFFFF", input="#FFFFFF", selection="#B5DAF7",
+    pass_bg="#185562", pass_fg="#FFFFFF", flag_bg="#B38E2F", flag_fg="#011959", fail_bg="#7C1B06", fail_fg="#FFFFFF",
+    info_bg="#DCEEFC",
+)
+THEMES = {"dark": DARK, "slate": SLATE, "plum": PLUM, "claret": CLARET, "contrast": CONTRAST, "light": LIGHT,
+          "cream": CREAM, "sky": SKY}
 THEME_NAMES = {"dark": "&Dark blue (oslo)", "slate": "Dark &grey (grayC)", "plum": "Dark &purple (tokyo)",
-               "contrast": "&High contrast", "light": "&Light (oslo)", "cream": "&Cream (lajolla)"}
+               "contrast": "&High contrast", "light": "&Light (oslo)", "cream": "&Cream (lajolla)",
+               "claret": "Cla&ret (the icon's colours)", "sky": "&Sky blue (the icon's colours)"}
 # text colours of the finding levels on each page colour (each at least 4.5:1)
 _ON_DARK = {"critical": "#FDAFA7", "warning": "#E3C16F", "info": "#9DB6E0", "ok": "#7CC6B8"}
 _ON_PALE = {"critical": "#7C1B06", "warning": "#7A5A00", "info": "#1F4E79", "ok": "#185562"}
-LEVEL_TEXT = {k: (_ON_PALE if k in ("light", "cream") else _ON_DARK) for k in THEMES}
+LEVEL_TEXT = {k: (_ON_PALE if k in ("light", "cream", "sky") else _ON_DARK) for k in THEMES}
 
 
 # verdict levels (Interpretation.verdict_level) -> chip colours
@@ -90,6 +108,22 @@ def _arrow(direction: str, colour: str) -> str:
                     f'<polyline points="{pts}" fill="none" stroke="{colour}" stroke-width="1.6" '
                     f'stroke-linecap="round" stroke-linejoin="round"/></svg>')
     return path.replace("\\", "/")
+
+
+def palette(name):
+    """The colours for what the style draws itself, such as the tick and box of a check box."""
+    from PySide6.QtGui import QColor, QPalette
+    t, p = THEMES[name], QPalette()
+    # the outline of a box is a darker shade of Window; the style sheet paints every background itself
+    for role, key in ((QPalette.Window, "label"), (QPalette.WindowText, "body"), (QPalette.Base, "input"),
+                      (QPalette.AlternateBase, "card"), (QPalette.Text, "text"), (QPalette.Button, "card"),
+                      (QPalette.ButtonText, "text"), (QPalette.Highlight, "selection"), (QPalette.HighlightedText, "text"),
+                      (QPalette.PlaceholderText, "label"), (QPalette.ToolTipBase, "card"), (QPalette.ToolTipText, "text"),
+                      (QPalette.Link, "accent")):
+        p.setColor(role, QColor(t[key]))
+    for role in (QPalette.WindowText, QPalette.Text, QPalette.ButtonText):
+        p.setColor(QPalette.Disabled, role, QColor(t["label"]))
+    return p
 
 
 def stylesheet(name: str = "dark") -> str:

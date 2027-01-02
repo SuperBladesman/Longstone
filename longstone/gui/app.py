@@ -40,7 +40,7 @@ from ..citation import citation  # noqa: E402
 from ..report import methods_text, text_report, write_bundle  # noqa: E402
 from ..typeset import hm, rich  # noqa: E402
 from .panels import ElidedLabel, GuidePane, RichCombo, RichHeader, radiation_text, short_verdict, soft, verdict_tip, PhasesDialog, ResultsView, StepCard, label  # noqa: E402
-from .theme import LEVEL_TEXT, THEME_NAMES, THEMES, chip_style, stylesheet  # noqa: E402
+from .theme import LEVEL_TEXT, THEME_NAMES, THEMES, chip_style, palette, stylesheet  # noqa: E402
 
 A = ASSUMPTIONS
 # which part of the guide explains each tab (#77); docs/guide/src holds the anchors
@@ -264,6 +264,8 @@ class MainWindow(QMainWindow):
         group = QActionGroup(self)
         self.act_themes = {}
         for key, text in THEME_NAMES.items():
+            if key == "claret":
+                menu.addSeparator()
             a = QAction(text, self, checkable=True)
             a.setChecked(key == self.theme)
             a.triggered.connect(lambda _=False, key=key: self.apply_theme(key))
@@ -574,6 +576,7 @@ class MainWindow(QMainWindow):
         self.qs.setValue("theme", self.theme)
         app = QApplication.instance()
         if app is not None:
+            app.setPalette(palette(self.theme))
             app.setStyleSheet(stylesheet(self.theme))
         if hasattr(self, "act_themes"):
             self.act_themes[self.theme].setChecked(True)
