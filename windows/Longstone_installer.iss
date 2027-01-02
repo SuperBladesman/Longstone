@@ -3,6 +3,8 @@
 ; rights needed), adds desktop and Start menu shortcuts and an uninstaller.
 ; build_windows.bat compiles this automatically if Inno Setup 6 is installed.
 #define AppVer "1.0.0"
+; the taskbar identity, as the application sets it (TASKBAR_ID in longstone/gui/app.py)
+#define TaskbarId "Sheffield.Longstone.1"
 #ifndef DistDir
   #define DistDir "..\dist\Longstone"
 #endif
@@ -32,6 +34,8 @@ OutputBaseFilename=Longstone_{#AppVer}_Setup
 OutputDir=.
 SetupIconFile=..\longstone\gui\longstone.ico
 UninstallDisplayIcon={app}\Longstone.exe
+; Nothing is associated: this makes Windows refresh its icons once the files are in place.
+ChangesAssociations=yes
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -49,8 +53,8 @@ Source: "{#DistDir}\*"; DestDir: "{app}"; Excludes: "\_internal\examples"; Flags
 Source: "{#DistDir}\_internal\examples\*"; DestDir: "{app}\examples"; Flags: recursesubdirs ignoreversion
 
 [Icons]
-Name: "{group}\Longstone"; Filename: "{app}\Longstone.exe"; WorkingDir: "{userdocs}"
-Name: "{userdesktop}\Longstone"; Filename: "{app}\Longstone.exe"; WorkingDir: "{userdocs}"; Tasks: desktopicon
+Name: "{group}\Longstone"; Filename: "{app}\Longstone.exe"; WorkingDir: "{userdocs}"; AppUserModelID: "{#TaskbarId}"
+Name: "{userdesktop}\Longstone"; Filename: "{app}\Longstone.exe"; WorkingDir: "{userdocs}"; AppUserModelID: "{#TaskbarId}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Longstone.exe"; Description: "Start Longstone now"; Flags: nowait postinstall skipifsilent

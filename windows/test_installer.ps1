@@ -21,6 +21,12 @@ function WaitForWindow($seconds) {
     }
     return $null
 }
+function TaskbarIdOf($shortcut) {
+    $folder = (New-Object -ComObject Shell.Application).NameSpace((Split-Path $shortcut))
+    return $folder.ParseName((Split-Path $shortcut -Leaf)).ExtendedProperty('System.AppUserModel.ID')
+}
+Add-Type -Namespace Win -Name Message -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);'
+function HasIcon($p) { return [Win.Message]::SendMessage($p.MainWindowHandle, 0x7F, [IntPtr]1, [IntPtr]0) -ne [IntPtr]0 }   # WM_GETICON, big
 function CloseLongstone($p) {
     [void]$p.CloseMainWindow()
     if (-not $p.WaitForExit(30000)) { throw 'FAILED: Longstone did not close' }
@@ -31,6 +37,7 @@ Check ((RunSetup '/TASKS=desktopicon') -eq 0) 'installed without administrator r
 Check (Test-Path $exe) 'the application is in the user''s own program folder'
 Check (Test-Path $desktop) 'desktop shortcut'
 Check (Test-Path $menu) 'Start menu shortcut'
+foreach ($s in $desktop, $menu) { Check ((TaskbarIdOf $s) -eq 'Sheffield.Longstone.1') "the taskbar identity is on $(Split-Path $s)" }
 Check (Test-Path "$app\_internal\licences\READ ME.txt") 'licences included'
 Check (-not (Get-ChildItem $app -Recurse -Include '*VirtualKeyboard*', '*Qml*', '*mysql*')) 'no GPL-only or unused parts of Qt'
 
@@ -49,6 +56,7 @@ Write-Host '--- start it as a user would, and try to install over it while it is
 Start-Process $desktop
 $p = WaitForWindow 90
 Check ($null -ne $p) 'the window opened from the desktop shortcut'
+Check (HasIcon $p) 'the window has its icon for the taskbar'
 Start-Sleep 3
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
@@ -76,6 +84,8 @@ $p = WaitForWindow 120
 Stop-Process $server
 Check ($null -ne $p) 'the new version started by itself'
 Check ($p.StartTime -gt $before) 'and is a new process'
+Check (HasIcon $p) 'with its icon for the taskbar'
+Check ((TaskbarIdOf $desktop) -eq 'Sheffield.Longstone.1') 'and the shortcut keeps its identity'
 Check (-not (Test-Path "$app\_internal\left_over_from_before.txt")) 'the old libraries were removed'
 Check (Test-Path "$app\examples\my_results.csv") 'results saved among the examples were kept'
 Check (Test-Path $desktop) 'the desktop shortcut was kept'
